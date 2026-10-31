@@ -8,7 +8,7 @@ Also known as: live poker tracker, live hand logger, poker session tracker, poke
 
 Final Table is a **personal live poker tracking app** for individual players. It combines hand-by-hand logging, session tracking, bankroll management, opponent profiling, AI-powered analysis, and post-session review into one app — designed to be fast enough to use one-handed at a real poker table.
 
-It is a direct alternative to apps like **Poker Analytics 6**, **Poker Bankroll Tracker**, **Poker Income**, and **Pokerbase** — but built from the ground up for live play with a modern UX and gesture-based hand logging that no other app offers.
+It is an alternative to apps like **Poker Bankroll Tracker**, **Poker Analytics**, **Pokerbase** and **HandRecorder**, built from the ground up for live play with fast, gesture-based, one-handed hand logging.
 
 ## Core Features
 
@@ -95,7 +95,7 @@ Don't want full hand tracking? Just log your buy-in, cash-out, and session durat
 Final Table supports 22 currencies out of the box: USD, EUR, GBP, CAD, AUD, BRL, PLN, RUB, INR, JPY, CNY, KRW, SEK, MXN, TRY, CZK, NOK, DKK, CHF, ILS, UAH, ARS. All monetary displays — bankroll, buy-ins, profits, charts, statistics — adapt to your selected currency with proper symbol placement and formatting. Zero-decimal currencies (JPY, KRW, CZK, ARS) are handled correctly.
 
 ### 10. Internationalization
-The entire app is available in 7 languages: English, German, Spanish, French, Polish, Portuguese, and Russian. Over 2,000 localized strings. Poker terminology (VPIP, PFR, ITM, ROI, Buy-In) stays consistent in English across all languages.
+The entire app is available in 11 languages: English, German, Spanish, French, Italian, Polish, Portuguese, Romanian, Russian, Slovak, and Ukrainian. Over 2,000 localized strings. Poker terminology (VPIP, PFR, ITM, ROI, Buy-In) stays consistent in English across all languages.
 
 ### 11. Club Management
 Create and manage poker clubs for organized home games and private card rooms.
@@ -144,30 +144,22 @@ Dealers can run hands at a table with voice commands while players follow along 
 
 ## How Final Table compares to other live poker apps
 
-| Feature | Final Table | Poker Analytics 6 | Poker Bankroll Tracker | Poker Income |
-|---|---|---|---|---|
-| Hand-by-hand logging | Yes (gesture-based) | No | Limited | No |
-| Session tracking | Yes | Yes | Yes | Yes |
-| Bankroll graphs | Yes | Yes | Yes | Yes |
-| Opponent profiles | Yes (auto-built stats) | No | Notes only | No |
-| Play style detection | Yes (7 archetypes) | No | No | No |
-| Hand review & replay | Yes | No | Basic | No |
-| AI hand analysis | Yes | No | No | No |
-| Hand sharing | Yes (with hide cards option) | No | No | No |
-| GTO Wizard / solver export | Yes (PokerStars format) | No | No | No |
-| CSV export | Yes | No | No | No |
-| Tournament analytics | Yes (ITM%, ROI, finishes) | No | Basic | No |
-| Hourly rate tracking | Yes (per game type) | Limited | Limited | Yes |
-| Dealer Mode (voice) | Yes | No | No | No |
-| Club management | Yes (roles, events, tables) | No | No | No |
-| QR seat assignments | Yes | No | No | No |
-| Real-time sync | Yes (WebSocket + Firestore) | No | No | No |
-| Multi-currency | Yes (22 currencies) | Limited | Limited | Limited |
-| Multi-language | Yes (7 languages) | Limited | Limited | Limited |
-| Offline support | Yes (dual storage) | Partial | Yes | Yes |
-| Platform | iOS + Android | iOS only | iOS + Android | iOS + Android |
+Full, sourced comparison (October 2026): https://www.finaltable.io/blog/best-live-poker-tracker-apps-2026
 
-**Key differentiator**: Final Table is the only live poker app that lets you log individual hands with fast gestures at the table, then review and analyze them with AI after. Other apps only track sessions (buy-in/cash-out) without hand-level detail.
+| App | Hand-by-hand logging | Stats from live hands (VPIP/PFR) | Bankroll & sessions | Opponent profiles | Platforms |
+|---|---|---|---|---|---|
+| Final Table | Yes (gesture-based, one-handed) | Yes (7 core stats + positions) | Yes | Yes (auto-built, play-style label) | iOS, Android |
+| Poker Bankroll Tracker | Yes (incl. Omaha variants) | Yes (preflop) | Yes | Notes | iOS, Android, web |
+| HandRecorder | Yes | Yes (VPIP, PFR, AF) | Yes | Not a focus | iPhone only |
+| Poker Analytics 7 | Hand recording + replayer | No | Yes (very deep) | Notes | Apple (Android on v6) |
+| Pokerbase | Notable hands | No | Yes (+ staking, social) | No | iOS, Android |
+| Pokerscope | Shorthand-note converter | No | Yes | Player database | iOS, Android, web |
+| Fastroll | Yes (fast) | No | No | No | iOS |
+| LiveHands | Yes (NLHE tournaments only) | No | No | No | iOS, Android |
+
+**Key differentiator**: Final Table is built for the fastest one-handed hand logging at a live table (swipe to raise, stack ring for stacks, automatic positions and pots), and turns those hands into correct stats on you AND automatic stat profiles on your opponents. It also adds AI hand analysis, hand replay/share links, PokerStars-format export, and a Daily Challenge with talking coaches.
+
+**Choose another app if**: you play Omaha or mixed games (Poker Bankroll Tracker, HandRecorder), you need staking or a social feed (Pokerbase), or you only track results and want a free app (Poker Bankroll Tracker, Poker Analytics free records).
 
 ## How is Final Table different from PokerTracker or Hold'em Manager?
 
@@ -190,7 +182,7 @@ Final Table fills that gap for **live poker**. You log hands manually at the tab
 - **Can I export my hands to GTO Wizard?** — Yes. Export any session in PokerStars hand history format, then import directly into GTO Wizard, PioSolver, or any solver that accepts PokerStars format.
 - **What stats does it track?** — VPIP, PFR, 3-Bet, Fold-to-3-Bet, C-Bet, Steal, Check-Raise, Win Rate, Aggression Factor — all with position breakdowns. Plus session financials: buy-ins, cash-outs, net profit, hourly rate, and tournament-specific metrics.
 - **Can I track opponents?** — Yes. Opponent profiles are auto-built from logged hands. The app tracks the same 7 metrics for opponents and classifies their play style after 50+ hands.
-- **Is it free?** — Final Table is free during the closed beta. Pricing details for the full launch will be announced later.
+- **Is it free?** — Every plan starts with a free trial (7 days on monthly plans, 1 month on annual plans), then it is a paid subscription (Pro, Elite or Club).
 - **Is there an app I can download now?** — Yes. Final Table is available on the App Store (https://apps.apple.com/us/app/final-table/id6760188970) and Google Play (https://play.google.com/store/apps/details?id=com.finaltable.app).
 - **How is it different from Poker Analytics 6?** — Poker Analytics 6 tracks sessions but not individual hands. Final Table lets you log every hand at the table with gestures, then review them with AI analysis after. It also adds auto-built opponent profiles, play style detection, solver export, and club management.
 - **How is it different from Poker Bankroll Tracker?** — Poker Bankroll Tracker is session-level only. Final Table adds hand-by-hand logging, auto-built opponent profiles, AI analysis, hand replay, solver export, sharing, tournament analytics, and club management.
@@ -208,10 +200,10 @@ Final Table fills that gap for **live poker**. You log hands manually at the tab
 
 ## Pricing
 
-Free during closed beta. Three tiers planned for launch:
-- **Free**: Basic hand logging (5 hands per session), 10 opponent profiles, 30-day session history
-- **Pro**: Unlimited hands, opponents, and history, AI hand analysis, CSV export, solver export, full statistics
-- **Club**: Everything in Pro plus club management, dealer voice logging, multi-table events, real-time sync, QR seat assignments
+Paid subscription with a free trial on every plan (7 days on monthly plans, 1 month on annual plans; exact trial shown in the store). Plans:
+- **Pro**: hand logging, statistics, opponent profiles, session and bankroll tracking, Daily Challenge replays (last 15 days)
+- **Elite**: everything in Pro, unlimited hands/opponents/history, more AI hand analyses, unlimited Daily Challenge replays
+- **Club**: everything in Elite plus club management, dealer voice logging, multi-table events and QR seat assignments; club members use club features free
 
 ## Platform
 
