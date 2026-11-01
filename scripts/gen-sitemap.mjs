@@ -31,10 +31,14 @@ const staticRoutes = [
 ]
 
 const blogDir = join(root, 'content', 'blog')
+// Scheduled posts (future `date`, UTC midnight) stay out of the sitemap until
+// a build runs on or after their date — the daily publish cron triggers one.
+const buildTime = Date.now()
 const blogEntries = readdirSync(blogDir)
   .filter((f) => f.endsWith('.md') && !f.startsWith('_') && f.toLowerCase() !== 'readme.md')
-  .map((f) => {
-    const data = frontmatter(readFileSync(join(blogDir, f), 'utf8'))
+  .map((f) => ({ f, data: frontmatter(readFileSync(join(blogDir, f), 'utf8')) }))
+  .filter(({ data }) => !data.date || !(new Date(data.date).getTime() > buildTime))
+  .map(({ f, data }) => {
     const slug = data.slug || f.replace(/\.md$/, '')
     const lastmod = (data.updated || data.date || new Date())
     const d = new Date(lastmod)

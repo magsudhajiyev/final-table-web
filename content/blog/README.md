@@ -15,6 +15,21 @@ sitemap entry, and Article structured data are all generated automatically.
 
 No code changes. No route to register. No sitemap to edit by hand.
 
+## Scheduled publishing
+
+Write posts ahead of time by giving them a future `date`.
+
+- A post with a future `date` stays hidden until that day (UTC, 00:00). It is
+  excluded from the blog index, the landing-page teaser, the sitemap, and
+  `/blog/<slug>` shows not-found. No rebuild is needed for it to appear in the
+  site; the date check runs in the browser.
+- A daily cron (`api/cron-publish-blog.js`, 05:00 UTC) triggers a rebuild so
+  `sitemap.xml` picks up the newly due post.
+- One-time setup: create a Deploy Hook in Vercel (Project -> Settings -> Git ->
+  Deploy Hooks, branch `main`) and set its URL as the env var
+  `VERCEL_DEPLOY_HOOK_URL`.
+- The planned posts are listed in [`_CALENDAR.md`](./_CALENDAR.md).
+
 ## Frontmatter fields
 
 | Field            | Required | Notes                                                             |

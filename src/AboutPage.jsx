@@ -8,7 +8,7 @@ import './AboutPage.css'
 import './LegalPage.css'
 import 'flag-icons/css/flag-icons.min.css'
 
-const APP_STORE_URL = 'https://apps.apple.com/us/app/final-table/id6760188970'
+import { APP_STORE_URL } from './lib/storeLinks'
 
 const FLAG_ISO = { de: 'de', en: 'gb', es: 'es', fr: 'fr', pl: 'pl', pt: 'br', ro: 'ro', ru: 'ru', sk: 'sk', tr: 'tr', uk: 'ua' }
 function Flag({ locale }) {

@@ -3,6 +3,8 @@ import { ArrowRight, ChevronRight } from 'lucide-react'
 import { TPFooter, TPNavbar, TPBottomHero, BLOG_TAG_BY_SLUG } from './LandingPage'
 import { useT } from './i18n'
 import { posts, getPost } from './lib/blog'
+import { faqJsonLd } from './lib/blogShared'
+import { appStoreUrlFor, playStoreUrlFor } from './lib/storeLinks'
 import './LandingPage.css'
 import './BlogPage.css'
 
@@ -35,6 +37,7 @@ function buildTOC(html) {
 }
 
 const SITE = 'https://www.finaltable.io'
+const abs = (p) => (/^https?:\/\//.test(p) ? p : SITE + p)
 
 function fmtDate(d) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -52,7 +55,10 @@ function setMeta({ title, description, canonical, image, jsonLd }) {
   set('meta[property="og:title"]', 'content', title)
   set('meta[property="og:description"]', 'content', description)
   set('meta[property="og:url"]', 'content', canonical)
-  if (image) set('meta[property="og:image"]', 'content', SITE + image)
+  if (image) {
+    set('meta[property="og:image"]', 'content', abs(image))
+    set('meta[name="twitter:image"]', 'content', abs(image))
+  }
   let link = document.querySelector('link[rel="canonical"]')
   if (!link) {
     link = document.createElement('link')
@@ -61,12 +67,13 @@ function setMeta({ title, description, canonical, image, jsonLd }) {
   }
   link.setAttribute('href', canonical)
 
-  document.getElementById('blog-jsonld')?.remove()
-  if (jsonLd) {
+  document.querySelectorAll('#blog-jsonld, #blog-faq-jsonld').forEach((el) => el.remove())
+  for (const [id, obj] of Object.entries(jsonLd || {})) {
+    if (!obj) continue
     const s = document.createElement('script')
     s.type = 'application/ld+json'
-    s.id = 'blog-jsonld'
-    s.textContent = JSON.stringify(jsonLd)
+    s.id = id
+    s.textContent = JSON.stringify(obj)
     document.head.appendChild(s)
   }
 }
@@ -174,11 +181,14 @@ export function BlogPost({ slug }) {
       canonical,
       image: post.image,
       jsonLd: {
+        'blog-jsonld': {
         '@context': 'https://schema.org',
-        '@type': 'Article',
+        '@type': 'BlogPosting',
         headline: post.title,
         description: post.description,
-        image: SITE + post.image,
+        image: abs(post.image),
+        inLanguage: 'en',
+        wordCount: post.wordCount,
         datePublished: post.date.toISOString(),
         dateModified: (post.updated || post.date).toISOString(),
         author: { '@type': 'Organization', name: post.author },
@@ -189,11 +199,20 @@ export function BlogPost({ slug }) {
         },
         mainEntityOfPage: canonical,
         keywords: post.keywords.join(', '),
+        },
+        'blog-faq-jsonld': faqJsonLd(post.faq),
       },
     })
   }, [post])
 
   const { html, toc } = useMemo(() => buildTOC(post?.html || ''), [post?.html])
+
+  // Mobile: show the visitor's own store badge first (static HTML lists both,
+  // App Store first). Client-side only.
+  useEffect(() => {
+    if (!/Android/i.test(navigator.userAgent)) return
+    document.querySelectorAll('.blog-badges').forEach((el) => { el.dataset.first = 'play' })
+  }, [html])
 
   // .observe-me reveal: TPBottomHero (and any other landing components we
   // reuse here) rely on the IntersectionObserver that normally lives inside
@@ -339,7 +358,12 @@ export function BlogPost({ slug }) {
 
         </article>
       </div>
-      <TPBottomHero scrollGoal="read_blog_post" placement="blog_post" />
+      <TPBottomHero
+        scrollGoal="read_blog_post"
+        placement="blog_end"
+        appStoreUrl={appStoreUrlFor(`blog-${post.slug}`)}
+        playStoreUrl={playStoreUrlFor(post.slug)}
+      />
       <TPFooter />
     </div>
   )

@@ -14,6 +14,14 @@
     {
       "path": "/api/cron-send-times",
       "schedule": "20 0 * * *"
+    },
+    {
+      "path": "/api/cron-publish-blog",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron-indexnow",
+      "schedule": "0 7 * * *"
     }
   ],
   "rewrites": [

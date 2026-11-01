@@ -610,3 +610,58 @@
 @media (prefers-reduced-motion: reduce) {
   .blog-card, .blog-store-btn { transition: none; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   APP DOWNLOAD BADGES + POST IMAGES
+════════════════════════════════════════════════════════════ */
+.blog-app-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.blog-app-cta-label { color: #cfcfcf; font-size: 15px; line-height: 1.4; }
+.blog-badges { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.blog-badge { display: block; line-height: 0; border-radius: 8px; flex-shrink: 0; }
+.blog-body a.blog-badge { text-decoration: none; }
+.blog-badge img { display: block; width: 132px; height: 44px; }
+.blog-badge:focus-visible { outline: 2px solid #A2F69A; outline-offset: 3px; }
+.blog-badges[data-first="play"] .blog-badge-android { order: -1; }
+.blog-app-cta-end {
+  display: block;
+  max-width: 740px;
+  margin: 48px auto 0;
+  padding: 26px 24px;
+  text-align: center;
+}
+.blog-app-cta-end h2 { margin: 0 0 8px; font-size: 24px; color: #fff; font-weight: 500; letter-spacing: -0.6px; }
+.blog-app-cta-end p { margin: 0 0 16px; color: #cfcfcf; }
+.blog-app-cta-end .blog-badges { justify-content: center; }
+
+.blog-body .blog-figure { margin: 28px auto; text-align: center; }
+.blog-body .blog-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 560px;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.blog-body .blog-figure figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #9a9a9a;
+}
+
+@media (max-width: 640px) {
+  .blog-app-cta { padding: 12px 14px; justify-content: center; text-align: center; }
+  .blog-badge img { width: 120px; height: 40px; }
+}

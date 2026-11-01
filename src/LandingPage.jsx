@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, forwardRef } from 'react'
 import { Eye, TrendingUp, Crosshair, Users, Zap, Target, Layers, Mic, ArrowRight, X } from 'lucide-react'
 import { useT, SUPPORTED } from './i18n'
 import { posts as BLOG_POSTS } from './lib/blog'
+import { APP_STORE_URL, PLAY_STORE_URL } from './lib/storeLinks'
 import { ThemeToggle, useTheme } from './theme'
 import { FinalTableLogo } from './components/FinalTableLogo'
 import './LandingPage.css'
@@ -9,8 +10,6 @@ import 'flag-icons/css/flag-icons.min.css'
 
 const FLAG_ISO = { de: 'de', en: 'gb', es: 'es', fr: 'fr', pl: 'pl', pt: 'br', ro: 'ro', ru: 'ru', sk: 'sk', tr: 'tr', uk: 'ua' }
 
-const APP_STORE_URL = 'https://apps.apple.com/us/app/final-table/id6760188970'
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.finaltable.app'
 
 function Flag({ locale }) {
   return <span className={`fi fi-${FLAG_ISO[locale]} tp-flag`} />
@@ -2209,7 +2208,7 @@ function TPBuiltForLive() {
 // page uses the defaults; blog posts pass scrollGoal='read_blog_post' (the CTA
 // sits at the end of every post, so reaching it ≈ read the article) and
 // placement='blog_post' so store clicks are attributed to the blog.
-export function TPBottomHero({ scrollGoal = 'scroll_to_bottom_cta', placement = 'bottom_hero' }) {
+export function TPBottomHero({ scrollGoal = 'scroll_to_bottom_cta', placement = 'bottom_hero', appStoreUrl = APP_STORE_URL, playStoreUrl = PLAY_STORE_URL }) {
   const { t } = useT()
   const titleRef = useRef(null)
 
@@ -2261,10 +2260,10 @@ export function TPBottomHero({ scrollGoal = 'scroll_to_bottom_cta', placement = 
             ))}
           </p>
           <div className="bh-badges observe-me" style={{ '--reveal-delay': '120ms' }}>
-            <a href={APP_STORE_URL} className="bh-store-btn" aria-label="Download on the App Store" target="_blank" rel="noopener noreferrer" data-fast-goal="click_app_store" data-fast-goal-placement={placement}>
+            <a href={appStoreUrl} className="bh-store-btn" aria-label="Download on the App Store" target="_blank" rel="noopener noreferrer" data-fast-goal="click_app_store" data-fast-goal-placement={placement}>
               <img src="/store_appstore.svg" alt="" className="bh-store-img" />
             </a>
-            <a href={PLAY_STORE_URL} className="bh-store-btn" aria-label="Get it on Google Play" target="_blank" rel="noopener noreferrer" data-fast-goal="click_play_store" data-fast-goal-placement={placement}>
+            <a href={playStoreUrl} className="bh-store-btn" aria-label="Get it on Google Play" target="_blank" rel="noopener noreferrer" data-fast-goal="click_play_store" data-fast-goal-placement={placement}>
               <img src="/store_googleplay.svg" alt="" className="bh-store-img" />
             </a>
           </div>
