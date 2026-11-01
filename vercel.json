@@ -20,7 +20,7 @@
       "schedule": "0 5 * * *"
     },
     {
-      "path": "/api/cron-indexnow",
+      "path": "/api/cron-publish-blog?task=indexnow",
       "schedule": "0 7 * * *"
     }
   ],

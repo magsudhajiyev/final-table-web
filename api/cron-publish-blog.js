@@ -4,6 +4,12 @@
 // sitemap.xml. The posts themselves appear client-side on their date without
 // this; the rebuild is only for SEO. Set VERCEL_DEPLOY_HOOK_URL to a hook
 // created in Project → Settings → Git → Deploy Hooks (branch main).
+//
+// `?task=indexnow` (07:00 UTC, two hours after the rebuild) instead submits
+// today's new/updated URLs to IndexNow. One function serves both crons
+// because the Hobby plan caps a deployment at 12 serverless functions.
+import { submitTodaysUrls } from './_indexnow.js'
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' })
@@ -12,6 +18,16 @@ export default async function handler(req, res) {
   const cronSecret = process.env.CRON_SECRET
   if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: 'Unauthorized' })
+  }
+
+  if (req.query?.task === 'indexnow') {
+    try {
+      const [status, body] = await submitTodaysUrls()
+      return res.status(status).json(body)
+    } catch (err) {
+      console.error('cron-publish-blog indexnow error:', err)
+      return res.status(500).json({ error: err.message })
+    }
   }
 
   const hookUrl = process.env.VERCEL_DEPLOY_HOOK_URL
