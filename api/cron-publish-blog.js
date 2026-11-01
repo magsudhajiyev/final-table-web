@@ -6,9 +6,14 @@
 // created in Project → Settings → Git → Deploy Hooks (branch main).
 //
 // `?task=indexnow` (07:00 UTC, two hours after the rebuild) instead submits
-// today's new/updated URLs to IndexNow. One function serves both crons
-// because the Hobby plan caps a deployment at 12 serverless functions.
+// today's new/updated URLs to IndexNow.
+//
+// `?task=youtube` (GitHub Actions, every 15 min) checks the poker YouTube
+// channels for new videos and emails the founder an alert with comment drafts
+// (see _youtube-monitor.js). One function serves all three tasks because the
+// Hobby plan caps a deployment at 12 serverless functions.
 import { submitTodaysUrls } from './_indexnow.js'
+import { checkNewVideos } from './_youtube-monitor.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -26,6 +31,16 @@ export default async function handler(req, res) {
       return res.status(status).json(body)
     } catch (err) {
       console.error('cron-publish-blog indexnow error:', err)
+      return res.status(500).json({ error: err.message })
+    }
+  }
+
+  if (req.query?.task === 'youtube') {
+    try {
+      const [status, body] = await checkNewVideos()
+      return res.status(status).json(body)
+    } catch (err) {
+      console.error('cron-publish-blog youtube error:', err)
       return res.status(500).json({ error: err.message })
     }
   }
