@@ -13,7 +13,8 @@
 //   - RESEND_API_KEY        (required) already used by the other crons
 //   - ANTHROPIC_API_KEY     (optional) enables comment drafts; without it the
 //                           alert still goes out with no drafts
-//   - YOUTUBE_ALERT_EMAIL   (optional) recipient, default contact@finaltable.io
+//   - YOUTUBE_ALERT_EMAIL   (optional) comma-separated recipients, default
+//                           contact@finaltable.io + magsud94@gmail.com
 //   - GitHub repo secret CRON_SECRET must equal the Vercel CRON_SECRET
 //   - Add a channel: append { id, name } to CHANNELS (id = the UC... channel
 //     id). Its first run only records current videos and alerts nothing.
@@ -41,8 +42,44 @@ export const CHANNELS = [
   { id: 'UCGWkDcYbDKP9r--ym28YwAQ', name: 'PokerStars' },
   { id: 'UCpcv404DxfhGYhXgyB9Aoeg', name: 'Triton Poker' },
   { id: 'UCyI7FNTudkyALBh9N7hwI9Q', name: 'Doug Polk Poker' },
-  { id: 'UC6gQK2cneeUQQWovGTjmEvg', name: 'Jonathan Little' },
+  { id: 'UCOWqXBOz_hoBtaqwWN_kaQQ', name: 'Jonathan Little' },
   { id: 'UCNmJnAkKIn5ce2QLHIKk3aw', name: 'Wolfgang Poker' },
+  // Live-poker vloggers
+  { id: 'UCwsmVceG4i2AK6u3LicPwBA', name: 'Jaman Burton' },
+  { id: 'UClHTtNkaedA5x0aWedOnauw', name: 'Ryan Depaulo' },
+  { id: 'UCFk_6LoABn90_Fzp4NBjtIA', name: 'Hungry Horse Poker' },
+  { id: 'UCfnDEiPDcVikMD-R1zS_lvA', name: 'Team NeverLucky' },
+  { id: 'UC8ydBWZPsbA3jkoeDVZW5VA', name: 'Jeff Boski' },
+  { id: 'UC-ZzxLMlzRpi6uKd7tv1CaQ', name: 'Weazel_1991' },
+  { id: 'UC5HcYoQLHa4QT7_kNOyhmGw', name: 'Faraz Jaka' },
+  { id: 'UCEnNWJDequu-XrfKuwGIjnA', name: 'Charlie Carrel' },
+  { id: 'UCXbZOVqJf4DFzMSJH2heJmw', name: 'Lex Veldhuis' },
+  // Streamed cash games
+  { id: 'UCbkK3nFzsxy6FzT5kvKoVNg', name: 'Poker At The Lodge' },
+  { id: 'UCnvz3nGGUioNoTf-cTOouVQ', name: 'Low Stakes At The Lodge' },
+  { id: 'UCvOEO35ieBuL-KdV0fXiuag', name: 'Bally Poker Live' },
+  { id: 'UCGssMuyIO3KNSFFqmBoY8jQ', name: 'Poker Night in America' },
+  { id: 'UCmKwBNSy09jGicNR_wTf42Q', name: 'PokerStars Live Hippodrome' },
+  { id: 'UCmJjB85zuQcX8-uuihyOnkg', name: 'Phil Hellmuth' },
+  // Strategy / training
+  { id: 'UC1VHy2sl-Wbp26KzPjk7N1g', name: 'Crush Live Poker' },
+  { id: 'UCHyxrwq_j4vcReGKd42tWyw', name: 'Upswing Poker' },
+  { id: 'UCEN-gXxV3gi049oJFRi63hA', name: 'Raise Your Edge' },
+  { id: 'UCs_Zf4zS6x_jsvyBg7FrJnw', name: 'Run It Once' },
+  { id: 'UCq6gexYYoioAQvOliAaeiyQ', name: 'KnowYourPoker' },
+  { id: 'UCF0nyCE5n9V2nqH61UeZXsQ', name: 'Saulo Costa' },
+  // Tournament streamers
+  { id: 'UCQi9iHHEqiWDgW83iJN0uxw', name: 'Spraggy' },
+  { id: 'UCr-rHVdIsrTK3SGI2UOGeGA', name: 'Kelvin Kerber' },
+  { id: 'UCbGNlQJQxhjod8BN7DQdi_A', name: 'Matthew Staples' },
+  { id: 'UCwets3DEGVYAAsfnowut1Zg', name: 'Denys Chufarin' },
+  // Tours, rooms and media
+  { id: 'UCEUGxpG2rkyJlCvr46PBr6g', name: 'World Poker Tour' },
+  { id: 'UCJPnb9ricOOYLFSlotSfOng', name: 'GGPoker' },
+  { id: 'UCwsWa65jkbHfvAblmmW_Z-Q', name: 'partypoker' },
+  { id: 'UCPBIav_QqkYUI3SvV4arDSA', name: '888poker' },
+  { id: 'UCSu1ww_wgD0XD66C1ESrIGQ', name: 'PokerNews' },
+  { id: 'UCyPK5fZ7grAkI878YkeD4SQ', name: "King's Resort" },
 ]
 
 const FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
@@ -185,7 +222,8 @@ ${videos.map(renderVideoHtml).join('')}
     headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: 'Final Table <contact@finaltable.io>',
-      to: [process.env.YOUTUBE_ALERT_EMAIL || 'contact@finaltable.io'],
+      to: (process.env.YOUTUBE_ALERT_EMAIL || 'contact@finaltable.io,magsud94@gmail.com')
+        .split(',').map(s => s.trim()).filter(Boolean),
       subject,
       html,
     }),
