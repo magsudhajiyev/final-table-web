@@ -1,4 +1,5 @@
 import { toDate } from './time.js'
+import { getCurrency, withSymbol } from './currency.js'
 
 // Port of the app's formatBlindValue.
 export function formatBlindValue(v) {
@@ -8,8 +9,12 @@ export function formatBlindValue(v) {
 }
 
 export function formatStakes(sb, bb, isCash) {
-  const p = isCash ? '$' : ''
-  return `${p}${formatBlindValue(sb)}/${p}${formatBlindValue(bb)}`
+  const a = formatBlindValue(sb)
+  const b = formatBlindValue(bb)
+  if (!isCash) return `${a}/${b}`
+  const cur = getCurrency()
+  // Suffix currencies read "1/2 zł"; prefix ones "$1/$2".
+  return cur.suffix ? withSymbol(`${a}/${b}`, cur) : `${withSymbol(a, cur)}/${withSymbol(b, cur)}`
 }
 
 function compact(n) {
@@ -21,13 +26,16 @@ function compact(n) {
 
 export function formatAmount(v, isCash) {
   if (v == null || isNaN(v)) return '-'
-  return `${isCash ? '$' : ''}${compact(Number(v))}`
+  const c = compact(Number(v))
+  return isCash ? withSymbol(c, getCurrency()) : c
 }
 
 export function formatNet(v, isCash) {
   if (v == null || isNaN(v)) return '-'
   const sign = v > 0 ? '+' : v < 0 ? '-' : ''
-  return `${sign}${isCash ? '$' : ''}${compact(Math.abs(v))}`
+  const c = compact(Math.abs(v))
+  const body = isCash ? withSymbol(c, getCurrency()) : c
+  return `${sign}${body}`
 }
 
 export function formatDuration(mins) {

@@ -35,6 +35,7 @@ export function useAccess(user) {
       setState({
         status: 'ready',
         flags,
+        currency: userDoc ? userDoc.currency : null,
         flagOpen: flagAllows(flagMode(flags), user),
         ...access,
       })

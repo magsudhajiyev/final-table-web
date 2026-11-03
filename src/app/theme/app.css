@@ -19,10 +19,7 @@ body.fa-body { background: var(--ds-paper); }
   border-bottom: 1px solid var(--fa-separator);
 }
 .fa-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--fa-text); letter-spacing: -0.4px; white-space: nowrap; }
-.fa-brand-mark {
-  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px;
-  background: var(--ds-accent); color: var(--ds-bg);
-}
+.fa-brand-mark { display: block; width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; object-fit: cover; }
 .fa-nav-links { order: 3; display: flex; gap: var(--fa-sp-xxxs); overflow-x: auto; flex: 1 1 100%; min-width: 0; scrollbar-width: none; scroll-behavior: smooth; padding: 0 2px; }
 .fa-nav-links::-webkit-scrollbar { display: none; }
 .fa-nav-item {

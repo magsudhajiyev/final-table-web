@@ -19,6 +19,7 @@ import Leaks from './pages/Leaks'
 import Range from './pages/Range'
 import Export from './pages/Export'
 import { flagMode, flagAllows } from './access'
+import { useCurrency, setCurrencyCode, resolveCurrencyCode } from './currency'
 import { EmptyState } from './ui'
 
 function Page({ route, user, tier, flags }) {
@@ -41,6 +42,13 @@ export default function PlayerApp() {
   const path = usePath()
   const { user, loading } = useAuthUser()
   const access = useAccess(user)
+  const currency = useCurrency()
+  const docCurrency = access.status === 'ready' ? access.currency : undefined
+
+  useEffect(() => {
+    if (docCurrency === undefined) return
+    setCurrencyCode(resolveCurrencyCode(docCurrency))
+  }, [docCurrency])
 
   useEffect(() => {
     document.body.classList.add('fa-body')
@@ -57,7 +65,7 @@ export default function PlayerApp() {
     stage = 'shell'
     const route = matchRoute(path)
     body = (
-      <Shell route={route} user={user} tier={access.tier}>
+      <Shell key={currency.code} route={route} user={user} tier={access.tier}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={path} variants={pageVariants} initial="initial" animate="animate" exit="exit">
             <Page route={route} user={user} tier={access.tier} flags={access.flags} />

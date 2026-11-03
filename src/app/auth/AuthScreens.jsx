@@ -40,7 +40,10 @@ export function SignInScreen() {
   return (
     <div className="fa-center">
       <motion.form className="fa-auth" onSubmit={submit} {...gentleEnter}>
-        <div className="fa-brand" style={{ fontSize: 22 }}>{t('app.brand')}</div>
+        <div className="fa-brand" style={{ fontSize: 22 }}>
+          <img className="fa-brand-mark" src="/app-assets/logo.png" alt="" width="40" height="40" style={{ width: 40, height: 40, borderRadius: 11 }} />
+          <span className="fa-brand-name">{t('app.brand')}</span>
+        </div>
         <h1 className="fa-title">{t('app.auth.title')}</h1>
         <p className="fa-sub">{t('app.auth.subtitle')}</p>
         {link ? (

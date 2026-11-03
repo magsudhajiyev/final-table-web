@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { LayoutDashboard, ListOrdered, BarChart3, Search, Grid3x3, Download, LogOut, Spade } from 'lucide-react'
+import { LayoutDashboard, ListOrdered, BarChart3, Search, Grid3x3, Download, LogOut } from 'lucide-react'
 import { Link } from './router'
 import { useAppT } from './strings'
 import { PillLabel } from './ui'
@@ -47,7 +47,7 @@ export default function Shell({ route, user, tier, children }) {
     <div className="fa-shell">
       <nav className="fa-nav" aria-label={t('app.nav.label')}>
         <Link to="/app" className="fa-brand">
-          <span className="fa-brand-mark" aria-hidden="true"><Spade size={16} strokeWidth={2.4} /></span>
+          <img className="fa-brand-mark" src="/app-assets/logo.png" alt="" width="32" height="32" />
           <span className="fa-brand-name">{t('app.brand')}</span>
         </Link>
         <div ref={ref} onScroll={measure} className={`fa-nav-links${edge.l ? ' fa-fade-l' : ''}${edge.r ? ' fa-fade-r' : ''}`}>
