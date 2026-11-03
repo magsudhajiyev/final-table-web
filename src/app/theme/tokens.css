@@ -1,0 +1,44 @@
+/* Player dashboard design tokens. Values mirror the mobile app's Modern Dark
+   AppTheme (lib/design_system/constants/*). Scoped to .fa-root. */
+.fa-root {
+  /* Design-system palette (mirrors poker_friend_app AppColors). Source of truth for the dashboard. */
+  --ds-bg: #0C0C0C; --ds-paper: #02050B; --ds-surface: #161719; --ds-surface-dark: #101115;
+  --ds-elevated: #2C2C2E; --ds-overlay: #3A3A3C;
+  --ds-text: #FFFFFF; --ds-text-2: #B9B9B9; --ds-text-muted: #9A9A9A; --ds-text-disabled: #8C8C8C;
+  --ds-border: #161719; --ds-border-strong: #3A3A3C; --ds-border-subtle: rgba(255, 255, 255, 0.10);
+  --ds-separator: #1C1F21; --ds-fill-subtle: rgba(255, 255, 255, 0.06);
+  --ds-accent: #A3FF78; --ds-accent-2: #4CDE78; --ds-danger: #FF3B30; --ds-info: #007AFF;
+  --ds-tertiary: #FF8A54; --ds-purple: #763EED;
+  --ds-profit: #5AC95A; --ds-loss: #FF4444; --ds-warning: #FFB74D;
+  --ds-bet: #4C94FF; --ds-tournament: #00C3FF; --ds-cash: #44EC49; --ds-card-red: #C62828;
+  --ds-accent-soft: rgba(163, 255, 120, 0.10); --ds-accent-line: rgba(163, 255, 120, 0.35);
+
+  /* Legacy names, kept working: point at the palette above. */
+  --fa-primary: var(--ds-accent);
+  --fa-secondary: var(--ds-text-2);
+  --fa-section: var(--ds-text-muted);
+  --fa-paper: var(--ds-paper);
+  --fa-surface: var(--ds-surface);
+  --fa-separator: var(--ds-separator);
+  --fa-text: var(--ds-text);
+  --fa-text-mint: var(--ds-text-2);
+  --fa-text-disabled: var(--ds-text-disabled);
+  --fa-text-muted: var(--ds-text-muted);
+  --fa-border: var(--ds-border-subtle);
+  --fa-fill-subtle: var(--ds-fill-subtle);
+  --fa-glass: rgba(44, 44, 46, 0.45);
+  --fa-profit: var(--ds-profit);
+  --fa-loss: var(--ds-loss);
+  --fa-warning: var(--ds-warning);
+  --fa-range-raise: #F5923E;
+  --fa-range-call: #5BC873;
+  --fa-range-fold: #4A90E2;
+  --fa-range-allin: #5E2B8F;
+
+  --fa-sp-xxxs: 4px; --fa-sp-xxs: 8px; --fa-sp-xs: 12px; --fa-sp-sm: 14px;
+  --fa-sp-md: 16px; --fa-sp-lg: 18px; --fa-sp-xl: 24px; --fa-sp-xxl: 28px; --fa-sp-xxxl: 32px;
+  --fa-radius-card: 12px; --fa-radius-button: 60px; --fa-radius-pill: 40px;
+
+  --fa-font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --fa-font-mono: 'Roboto Mono', ui-monospace, monospace;
+}

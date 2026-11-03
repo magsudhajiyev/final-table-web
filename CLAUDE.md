@@ -64,7 +64,7 @@ All user-facing text lives here. **Always add/update translations for all 11 lan
 
 ### Firebase (`src/lib/firebase.js`)
 
-Firebase is imported via the **npm package** (not CDN), config hardcoded in the file. All Firestore operations are centralized here — **except `HandViewer.jsx`**, which initializes its own Firebase app instance directly (using `getApps().length` guard to avoid duplicate initialization). Firestore security rules live in `firestore.rules` (deployed via `firebase.json` / Firebase CLI). Collections:
+Firebase is imported via the **npm package** (not CDN), config hardcoded in the file. All Firestore operations are centralized here — **except `HandViewer.jsx`**, which initializes its own Firebase app instance directly (using `getApps().length` guard to avoid duplicate initialization). Firestore security rules are NOT in this repo: the single live source is `poker_friend_app/firestore.rules` (this repo's copy and `firebase.json` were removed 2026-11-03 — never deploy rules from here). Collections:
 - `waitlist` — email sign-ups with optional first/last name and platform (ios/android)
 - `nickname_claims` — username reservations (checks `usernames` collection for live-app conflicts)
 - `contact_submissions` — contact form entries
@@ -74,7 +74,7 @@ Firebase is imported via the **npm package** (not CDN), config hardcoded in the 
 - Admin email tooling: `email_templates`, `email_logs`, `inbox_replies`, `inbox_status`
 - `daily_stats` — one doc per UTC day (`YYYY-MM-DD`) with `dau`/`wau`/`mau`/`totalUsers`, written by `api/cron-daily-stats.js`; activity is derived from `users/{uid}.lastActiveAt`, a heartbeat the mobile app writes on app open
 
-Also exports admin auth: Google sign-in via Firebase Auth popup, gated by a hardcoded `ADMIN_EMAILS` allowlist. Note the **two-tier gating**: `ADMIN_EMAILS` only gates the admin UI, while `firestore.rules` grants data access via `isSuperAdmin()`, which checks the single `SUPER_ADMIN_EMAIL` — a non-super admin can sign in but will get permission errors on super-admin-only collections (most admin tooling and `daily_stats`).
+Also exports admin auth: Google sign-in via Firebase Auth popup, gated by a hardcoded `ADMIN_EMAILS` allowlist. Note the **two-tier gating**: `ADMIN_EMAILS` only gates the admin UI, while the app repo's `firestore.rules` grants data access via `isSuperAdmin()`, which checks the single `SUPER_ADMIN_EMAIL` — a non-super admin can sign in but will get permission errors on super-admin-only collections (most admin tooling and `daily_stats`).
 
 ### Serverless API (`api/`)
 

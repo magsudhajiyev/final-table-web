@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "prebuild": "node scripts/gen-sitemap.mjs && node scripts/gen-og-image.mjs"
+    "prebuild": "node scripts/gen-sitemap.mjs && node scripts/gen-og-image.mjs",
+    "test": "vitest run"
   },
   "keywords": [
     "poker",
@@ -31,6 +32,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "playwright-core": "^1.61.1",
     "sharp": "^0.35.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,5 +1,6 @@
 import './_admin.js'
 import { getFirestore } from 'firebase-admin/firestore'
+import { requireAdmin } from './_auth.js'
 
 // Engagement-notification pipeline reader for the admin dashboard.
 // Reads `notification_events` with the Admin SDK (bypasses the owner-only
@@ -9,6 +10,8 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
+
+  if (!(await requireAdmin(req, res))) return
 
   try {
     const db = getFirestore()

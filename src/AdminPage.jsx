@@ -12,6 +12,7 @@ import {
   signInAdmin, signOutAdmin, onAuthChange, ADMIN_EMAILS
 } from './lib/firebase'
 import { posts as blogPosts } from './lib/blog'
+import { getAdminIdToken } from './lib/firebase'
 import './AdminPage.css'
 
 const SITE_URL = 'https://www.finaltable.io'
@@ -44,6 +45,10 @@ function exportCSV(rows, filename, columns) {
   URL.revokeObjectURL(url)
 }
 
+async function authInit() {
+  return { headers: { Authorization: `Bearer ${await getAdminIdToken()}` } }
+}
+
 async function sendResendEmail(to, { subject, html, templateId, variables, headers } = {}) {
   const payload = { to }
   if (templateId) {
@@ -57,7 +62,7 @@ async function sendResendEmail(to, { subject, html, templateId, variables, heade
   if (headers) payload.headers = headers
   const res = await fetch('/api/send-email', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getAdminIdToken()}` },
     body: JSON.stringify(payload)
   })
   if (!res.ok) {
@@ -1643,7 +1648,7 @@ function EmailTab({ onToast }) {
   const fetchResendTemplates = useCallback(async () => {
     setLoadingResendTemplates(true)
     try {
-      const res = await fetch('/api/list-templates')
+      const res = await fetch('/api/list-templates', await authInit())
       if (res.ok) {
         const json = await res.json()
         setResendTemplates(json.data || [])
@@ -2071,7 +2076,7 @@ function InboxTab({ onToast, onMarkRead }) {
     setLoading(true)
     try {
       const [res, statusMap] = await Promise.all([
-        fetch(`/api/list-inbox?limit=${PAGE_SIZE}${afterCursor ? `&after=${afterCursor}` : ''}`),
+        fetch(`/api/list-inbox?limit=${PAGE_SIZE}${afterCursor ? `&after=${afterCursor}` : ''}`, await authInit()),
         getAllInboxStatuses()
       ])
       if (!res.ok) throw new Error('Failed to fetch inbox')
@@ -2122,7 +2127,7 @@ function InboxTab({ onToast, onMarkRead }) {
     setReplies([])
     try {
       const [res, savedReplies] = await Promise.all([
-        fetch(`/api/get-email?id=${emailId}`),
+        fetch(`/api/get-email?id=${emailId}`, await authInit()),
         getInboxReplies(emailId).catch(err => { console.error('Failed to load replies:', err); return [] })
       ])
       if (!res.ok) throw new Error('Failed to fetch email')
@@ -2749,7 +2754,7 @@ function NotificationsTab() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/notification-events?limit=500')
+      const res = await fetch('/api/notification-events?limit=500', await authInit())
       if (!res.ok) throw new Error((await res.json()).error || `HTTP ${res.status}`)
       setRows((await res.json()).rows || [])
     } catch (err) {
@@ -2883,7 +2888,7 @@ function Dashboard() {
   const fetchInboxCount = useCallback(async () => {
     try {
       const [res, statusMap] = await Promise.all([
-        fetch('/api/list-inbox?limit=50'),
+        fetch('/api/list-inbox?limit=50', await authInit()),
         getAllInboxStatuses()
       ])
       if (!res.ok) return

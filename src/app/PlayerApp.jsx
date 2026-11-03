@@ -1,0 +1,81 @@
+import { useEffect } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { pageVariants } from './motion'
+import './theme/tokens.css'
+import './theme/app.css'
+import './theme/motion.css'
+import './theme/pages.css'
+import { usePath, matchRoute } from './router'
+import { useAppT } from './strings'
+import { useAuthUser, useAccess } from './auth/useAccess'
+import { SignInScreen, LockedScreen, UnavailableScreen, LoadingScreen } from './auth/AuthScreens'
+import Shell from './Shell'
+import Overview from './pages/Overview'
+import Sessions from './pages/Sessions'
+import SessionDetail from './pages/SessionDetail'
+import HandReplay from './pages/HandReplay'
+import Stats from './pages/Stats'
+import Leaks from './pages/Leaks'
+import Range from './pages/Range'
+import Export from './pages/Export'
+import { flagMode, flagAllows } from './access'
+import { EmptyState } from './ui'
+
+function Page({ route, user, tier, flags }) {
+  const t = useAppT()
+  switch (route.name) {
+    case 'overview': return <Overview user={user} tier={tier} />
+    case 'sessions': return <Sessions user={user} tier={tier} />
+    case 'session': return <SessionDetail user={user} tier={tier} id={route.params.id} />
+    case 'hand': return <HandReplay user={user} tier={tier} sessionId={route.params.sessionId} handNumber={route.params.handNumber} />
+    case 'stats': return <Stats user={user} tier={tier} />
+    case 'leaks': return <Leaks user={user} tier={tier} flagOpen={flagAllows(flagMode(flags, 'leak_detector'), user)} />
+    case 'range': return <Range user={user} tier={tier} />
+    case 'export': return <Export user={user} tier={tier} />
+    default: return <EmptyState title={t('app.notFound')} />
+  }
+}
+
+export default function PlayerApp() {
+  const t = useAppT()
+  const path = usePath()
+  const { user, loading } = useAuthUser()
+  const access = useAccess(user)
+
+  useEffect(() => {
+    document.body.classList.add('fa-body')
+    document.title = t('app.docTitle')
+    return () => document.body.classList.remove('fa-body')
+  }, [t])
+
+  let stage, body
+  if (loading || (user && access.status === 'loading')) { stage = 'loading'; body = <LoadingScreen /> }
+  else if (!user) { stage = 'signin'; body = <SignInScreen /> }
+  else if (!access.flagOpen) { stage = 'unavailable'; body = <UnavailableScreen user={user} /> }
+  else if (!access.allowed) { stage = 'locked'; body = <LockedScreen user={user} /> }
+  else {
+    stage = 'shell'
+    const route = matchRoute(path)
+    body = (
+      <Shell route={route} user={user} tier={access.tier}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={path} variants={pageVariants} initial="initial" animate="animate" exit="exit">
+            <Page route={route} user={user} tier={access.tier} flags={access.flags} />
+          </motion.div>
+        </AnimatePresence>
+      </Shell>
+    )
+  }
+  // Stage swap (sign-in -> dashboard etc.) is a plain cross-fade.
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="fa-root">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={stage} className="fa-stage" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+            {body}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  )
+}

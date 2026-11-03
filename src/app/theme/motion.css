@@ -1,0 +1,39 @@
+/* Motion-related styles (transform/opacity only). */
+.fa-num { font-variant-numeric: tabular-nums; }
+.fa-nav-item .fa-nav-label { position: relative; z-index: 1; }
+.fa-nav-pill { position: absolute; inset: 0; border-radius: var(--fa-radius-pill); background: var(--ds-fill-subtle); border: 0; }
+@media (min-width: 900px) { .fa-nav-pill { border-radius: 10px; } }
+.fa-tab { position: relative; border-color: transparent; transition: color 0.15s ease; }
+.fa-tab.fa-on { background: transparent; color: #000; }
+.fa-tab .fa-tab-label { position: relative; z-index: 1; }
+.fa-tab-pill { position: absolute; inset: 0; border-radius: var(--fa-radius-pill); background: #fff; }
+.fa-tab:not(.fa-on):hover { color: var(--fa-text); }
+.fa-row { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.fa-row:hover { background: #15171c; }
+.fa-srow:hover { box-shadow: 0 6px 22px rgba(0,0,0,0.3); }
+.fa-link-btn { transition: opacity 0.15s ease; } .fa-link-btn:hover { opacity: 0.8; }
+
+.fa-skel { display: inline-block; position: relative; overflow: hidden; background: var(--fa-fill-subtle); vertical-align: middle; }
+.fa-skel::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent); animation: fa-shimmer 1.4s ease-in-out infinite; }
+@keyframes fa-shimmer { to { transform: translateX(100%); } }
+.fa-skel-row { pointer-events: none; }
+
+.fa-progress { height: 4px; border-radius: 4px; background: var(--fa-fill-subtle); overflow: hidden; }
+.fa-progress-fill { height: 100%; width: 100%; border-radius: 4px; background: var(--ds-accent); }
+
+.fa-tabpanel { min-height: 120px; }
+.fa-error-msg { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-skel::after { animation: none; }
+  .fa-root * { transition-duration: 0.01ms !important; }
+}
+.fa-stage { min-height: 100vh; }
+
+/* mobile nav row: edge fades + smooth scrolling */
+.fa-nav-links { scroll-behavior: smooth; padding: 0 2px; }
+.fa-nav-links.fa-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.fa-nav-links.fa-fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px); mask-image: linear-gradient(to right, transparent, #000 36px); }
+.fa-nav-links.fa-fade-l.fa-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+@media (min-width: 900px) { .fa-nav-links, .fa-nav-links.fa-fade-l, .fa-nav-links.fa-fade-r { -webkit-mask-image: none; mask-image: none; } }
+@media (prefers-reduced-motion: reduce) { .fa-nav-links { scroll-behavior: auto; } }

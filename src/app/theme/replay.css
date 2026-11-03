@@ -1,0 +1,175 @@
+/* Replay table, calm Modern Dark look (Flutter app design-system palette).
+   Loaded after app.css; selectors are doubled/nested to win on specificity.
+   All sizes are container-relative (cqw of .fa-table-wrap) so cards scale with the table.
+*/
+.fa-table-wrap.fa-table-wrap {
+  --t-bg: var(--ds-bg, #0C0C0C); --t-surface: var(--ds-surface, #161719); --t-elev: var(--ds-elevated, #2C2C2E);
+  --t-text2: var(--ds-text-2, #B9B9B9); --t-border: var(--ds-border-subtle, rgba(255, 255, 255, 0.10));
+  --t-accent: var(--ds-accent, #A3FF78); --t-bet: var(--ds-bet, #4C94FF); --t-loss: var(--ds-loss, #FF4444);
+  --t-profit: var(--ds-profit, #5AC95A); --t-red: var(--ds-card-red, #C62828); --t-warn: var(--ds-warning, #FFB74D);
+  --fa-t-lime: var(--t-accent); --fa-t-red: var(--t-red); --fa-t-bet: var(--t-bet);
+  --fa-cw: clamp(24px, 8.4cqw, 52px);            /* board card width (portrait) */
+  --fa-sc-cw: clamp(20px, 6.4cqw, 40px);         /* villain / showdown card width */
+  --fa-hero-cw: clamp(34px, 12.5cqw, 66px);      /* hero hole card width */
+  --fa-av: clamp(28px, 6.2cqw, 44px);
+}
+@media (min-width: 600px) {
+  .fa-table-wrap.fa-table-wrap {
+    --fa-cw: clamp(28px, 5.6cqw, 62px);
+    --fa-sc-cw: clamp(22px, 3.8cqw, 48px);
+    --fa-hero-cw: clamp(40px, 7.6cqw, 88px);
+    --fa-av: clamp(30px, 4.6cqw, 46px);
+  }
+}
+
+/* Table surface and rail: original neon art from app.css (.fa-felt, unchanged). */
+
+/* Card face: crisp border, soft depth, big rank + suit */
+.fa-table-wrap .fa-cardface {
+  border-radius: calc(var(--fa-cw) * 0.12); color: var(--t-bg);
+  border: 1px solid rgba(12, 12, 12, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  gap: calc(var(--fa-cw) * 0.02);
+}
+.fa-table-wrap .fa-cardface b { font-size: calc(var(--fa-cw) * 0.56); letter-spacing: -0.04em; }
+.fa-table-wrap .fa-cardface i { font-size: calc(var(--fa-cw) * 0.5); }
+.fa-table-wrap .fa-cardface.fa-red { color: var(--t-red); }
+.fa-table-wrap .fa-board { gap: calc(var(--fa-cw) * 0.12); margin-bottom: calc(var(--fa-cw) * 0.15); }
+.fa-table-wrap .fa-board-slot { border-radius: calc(var(--fa-cw) * 0.12); border-color: rgba(255, 255, 255, 0.12); background: rgba(0, 0, 0, 0.12); }
+
+/* Villain / showdown cards */
+.fa-table-wrap .fa-seat-cards {
+  --fa-cw: var(--fa-sc-cw);
+  gap: calc(var(--fa-cw) * 0.06);
+  transform: translate(-50%, calc(-100% + var(--fa-av) * 0.3));
+}
+
+/* Hero cards: large, fanned, lifted above the seat so the plate stays readable */
+.fa-table-wrap .fa-is-hero .fa-seat-cards {
+  --fa-cw: var(--fa-hero-cw);
+  gap: 0;
+  transform: translate(-50%, calc(-100% + var(--fa-av) * 0.35));
+}
+.fa-table-wrap .fa-is-hero .fa-seat-cards > span + span { margin-left: calc(var(--fa-cw) * -0.16); }
+.fa-table-wrap .fa-is-hero .fa-cardface { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.fa-table-wrap .fa-tilt-l { transform: rotate(-7deg); transform-origin: bottom right; }
+.fa-table-wrap .fa-tilt-r { transform: rotate(7deg) translateY(calc(var(--fa-cw) * 0.03)); transform-origin: bottom left; }
+/* action label hugs its seat; hero label clears the taller cards */
+.fa-table-wrap .fa-pop { margin-bottom: 6px; }
+.fa-table-wrap .fa-is-hero .fa-pop { margin-bottom: calc(var(--fa-hero-cw) * 1.3 - var(--fa-av) * 0.35 + 6px); }
+
+/* Pot */
+.fa-table-wrap .fa-pot { font-family: var(--fa-font-mono); color: #fff; font-size: clamp(15px, 3.6cqw, 26px); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.fa-table-wrap .fa-pot-label { color: var(--t-text2); font-size: clamp(9px, 1.7cqw, 12px); letter-spacing: 0.08em; }
+
+/* Seat badges: neutral elevated grey, white text */
+.fa-table-wrap .fa-av {
+  background: var(--t-elev); border: 2px solid rgba(255, 255, 255, 0.16); color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); font-size: clamp(8px, 1.6cqw, 12px);
+}
+.fa-table-wrap .fa-is-active .fa-av { border-color: var(--t-warn); }
+.fa-table-wrap .fa-is-folded .fa-av { border-color: rgba(255, 255, 255, 0.08); }
+.fa-table-wrap .fa-is-hero .fa-av { border-color: var(--t-accent); border-width: 1.5px; }
+.fa-table-wrap .fa-plate {
+  width: clamp(60px, 13cqw, 98px); padding: 3px 6px; border-radius: 9px;
+  background: rgba(22, 23, 25, 0.95); border: 1px solid var(--t-border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.fa-table-wrap .fa-is-hero .fa-plate { border-color: var(--ds-accent-line, rgba(163, 255, 120, 0.35)); }
+.fa-table-wrap .fa-seat-name { font-size: clamp(9px, 1.7cqw, 12px); color: #fff; }
+.fa-table-wrap .fa-is-hero .fa-seat-name { color: var(--t-accent); }
+.fa-table-wrap .fa-seat-stack { font-size: clamp(9px, 1.55cqw, 11.5px); color: var(--t-text2); }
+.fa-table-wrap .fa-ring { border-color: var(--t-warn); box-shadow: none; }
+.fa-table-wrap .fa-ring.fa-ring-win { border-color: var(--t-accent); box-shadow: none; inset: -5px; }
+
+/* Bet chips sit on the seat -> centre line, past the avatar (offset vars set in ReplayTable.jsx) */
+.fa-table-wrap .fa-bet-seat { transform: translate(calc(-50% + var(--fa-ox, 0px)), calc(-50% + var(--fa-oy, 0px))); }
+.fa-table-wrap .fa-pop, .fa-table-wrap .fa-bet { font-family: var(--fa-font-mono); font-size: clamp(9.5px, 1.7cqw, 12.5px); padding: 2px 8px; }
+.fa-table-wrap .fa-bet-fold, .fa-table-wrap .fa-pop-fold { background: rgba(44, 44, 46, 0.9); color: var(--t-text2); }
+.fa-table-wrap .fa-pop-allin { background: var(--t-loss); }
+.fa-table-wrap .fa-pop-check { background: var(--t-profit); color: #0C0C0C; }
+
+/* Dealer button: white disc, offset by replayLayout.js (--fa-ox / --fa-oy from the seat avatar) */
+.fa-table-wrap .fa-dealer {
+  display: flex; align-items: center; justify-content: center; width: calc(var(--fa-av) * 0.68); height: calc(var(--fa-av) * 0.68);
+  border-radius: 50%; background: #fff; color: #0C0C0C; font: 700 clamp(8px, 1.5cqw, 12px) / 1 var(--fa-font-mono);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55); box-sizing: border-box;
+  transform: translate(calc(-50% + var(--fa-ox, 0px)), calc(-50% + var(--fa-oy, 0px)));
+}
+.fa-replay-tools { display: flex; flex-wrap: wrap; gap: var(--fa-sp-xs); align-items: center; justify-content: center; margin-top: var(--fa-sp-xs); }
+.fa-seg-wrap[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.fa-export-row { display: flex; flex-wrap: wrap; gap: var(--fa-sp-xxs); align-items: center; margin: var(--fa-sp-xs) 0; }
+.fa-export-msg { font-size: 13px; }
+
+/* Controls and log */
+.fa-controls { gap: var(--fa-sp-xs); }
+.fa-controls button { min-height: 40px; }
+.fa-step-info { font-family: var(--fa-font-mono); font-size: 13px; }
+.fa-actions { scrollbar-width: thin; }
+.fa-action { transition: background 0.15s ease; min-height: 36px; align-items: center; }
+.fa-action:hover { background: rgba(255, 255, 255, 0.04); }
+.fa-action .fa-hl { background: var(--ds-fill-subtle, rgba(255, 255, 255, 0.06)); box-shadow: inset 2px 0 0 var(--ds-accent, #A3FF78); }
+.fa-action .street { font-family: var(--fa-font-mono); }
+
+/* Action log: street sections with a timeline */
+.fa-log { --st: var(--ds-text-2, #B9B9B9); display: flex; flex-direction: column; gap: 14px; padding: 2px 2px 8px; scrollbar-width: thin; }
+.fa-log-group.fa-st-flop { --st: var(--ds-profit, #5AC95A); }
+.fa-log-group.fa-st-turn { --st: var(--ds-info, #007AFF); }
+.fa-log-group.fa-st-river { --st: var(--ds-tertiary, #FF8A54); }
+.fa-log-group.fa-st-show { --st: var(--ds-text-2, #B9B9B9); }
+.fa-log-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--st) 10%, transparent); transition: opacity 0.3s ease;
+}
+.fa-log-head b { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--st); }
+.fa-log-marker { width: 8px; height: 8px; border-radius: 50%; background: var(--st); flex-shrink: 0; }
+.fa-log-group.fa-unreached .fa-log-head { opacity: 0.45; }
+.fa-log-cards { display: inline-flex; gap: 3px; perspective: 400px; }
+.fa-log-card { display: inline-block; --fa-cw: 20px; }
+.fa-log .fa-cardface { border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.fa-log .fa-cardface.fa-red { color: var(--ds-card-red, #C62828); }
+.fa-log-card-back { width: 20px; height: 26px; border-radius: 3px; border: 1px dashed rgba(255, 255, 255, 0.18); }
+.fa-log-pot { margin-left: auto; font-family: var(--fa-font-mono); font-size: 11px; color: var(--ds-text-2, #B9B9B9); }
+.fa-log-rows { position: relative; margin: 4px 0 0 13px; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--st) 35%, transparent); display: flex; flex-direction: column; gap: 2px; }
+.fa-log-row {
+  position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; min-height: 36px; padding: 6px 10px;
+  border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; font-size: 14px; transition: opacity 0.25s ease, background 0.15s ease;
+}
+.fa-log-row > span { position: relative; z-index: 1; }
+.fa-log-row:hover { background: rgba(255, 255, 255, 0.04); }
+.fa-log-row .fa-hl { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: var(--ds-fill-subtle, rgba(255, 255, 255, 0.06)); box-shadow: inset 2px 0 0 var(--ds-accent, #A3FF78); }
+.fa-log-row.fa-future { opacity: 0.42; }
+.fa-log-row.fa-light { font-size: 13px; color: var(--ds-text-2, #B9B9B9); }
+.fa-log-dot { position: absolute !important; left: -19px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--ds-surface, #161719); border: 1.5px solid var(--st); box-sizing: border-box; }
+.fa-log-row.fa-active .fa-log-dot, .fa-log-row.fa-past .fa-log-dot { background: var(--st); }
+.fa-log-pos { font-family: var(--fa-font-mono); font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 6px; background: var(--ds-elevated, #2C2C2E); color: #fff; }
+.fa-log-name { font-weight: 600; color: #fff; }
+.fa-log-row.fa-hero .fa-log-name { color: var(--ds-accent, #A3FF78); }
+.fa-log-chip { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: #fff; }
+.fa-act-fold { background: rgba(255, 255, 255, 0.06); color: var(--ds-text-disabled, #8C8C8C); }
+.fa-act-call { background: color-mix(in srgb, var(--ds-profit, #5AC95A) 18%, transparent); color: var(--ds-profit, #5AC95A); }
+.fa-act-bet { background: color-mix(in srgb, var(--ds-bet, #4C94FF) 22%, transparent); color: var(--ds-bet, #4C94FF); }
+.fa-act-allin { background: color-mix(in srgb, var(--ds-loss, #FF4444) 22%, transparent); color: var(--ds-loss, #FF4444); }
+.fa-act-blind { background: none; color: var(--ds-text-2, #B9B9B9); padding-left: 0; font-weight: 500; }
+.fa-log-amt { font-family: var(--fa-font-mono); font-size: 13px; color: #fff; margin-left: auto; }
+@media (max-width: 520px) { .fa-log-row { padding: 6px 8px; } .fa-log-rows { margin-left: 9px; padding-left: 12px; } .fa-log-dot { left: -16.5px; } }
+
+/* Copy tooltip (anchored above the Export button; absolute so it never shifts layout) */
+.fa-tip-anchor { position: relative; display: inline-block; }
+.fa-tip {
+  position: absolute; z-index: 20; left: 0; bottom: calc(100% + 9px); display: inline-flex; align-items: center; gap: 6px;
+  width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  background: var(--ds-elevated, #2C2C2E); color: #fff; border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.10)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); pointer-events: none;
+}
+.fa-tip::after {
+  content: ''; position: absolute; top: 100%; left: calc(var(--tip-x, 24px) - 5px); width: 10px; height: 10px; margin-top: -5px;
+  background: inherit; border-right: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.10)); border-bottom: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.10)); transform: rotate(45deg);
+}
+.fa-tip-ok svg { color: var(--ds-accent, #A3FF78); flex-shrink: 0; }
+.fa-tip-err { color: var(--ds-loss, #FF4444); }
+
+/* Hand header with previous / next */
+.fa-hand-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--fa-sp-xs); }
+.fa-hand-head .fa-title { margin: 0; }
+.fa-hand-nav { display: flex; align-items: center; gap: var(--fa-sp-xxs); }
+.fa-hand-of { font-family: var(--fa-font-mono); font-size: 12px; color: var(--ds-text-2, #B9B9B9); white-space: nowrap; }
+@media (max-width: 420px) { .fa-nav-lbl { display: none; } }
