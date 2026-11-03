@@ -9,14 +9,14 @@
   --t-profit: var(--ds-profit, #5AC95A); --t-red: var(--ds-card-red, #C62828); --t-warn: var(--ds-warning, #FFB74D);
   --fa-t-lime: var(--t-accent); --fa-t-red: var(--t-red); --fa-t-bet: var(--t-bet);
   --fa-cw: clamp(24px, 8.4cqw, 52px);            /* board card width (portrait) */
-  --fa-sc-cw: clamp(20px, 6.4cqw, 40px);         /* villain / showdown card width */
+  --fa-sc-cw: clamp(23px, 7.36cqw, 46px);         /* villain / showdown card width */
   --fa-hero-cw: clamp(34px, 12.5cqw, 66px);      /* hero hole card width */
   --fa-av: clamp(28px, 6.2cqw, 44px);
 }
 @media (min-width: 600px) {
   .fa-table-wrap.fa-table-wrap {
     --fa-cw: clamp(28px, 5.6cqw, 62px);
-    --fa-sc-cw: clamp(22px, 3.8cqw, 48px);
+    --fa-sc-cw: clamp(25px, 4.37cqw, 55px);
     --fa-hero-cw: clamp(40px, 7.6cqw, 88px);
     --fa-av: clamp(30px, 4.6cqw, 46px);
   }

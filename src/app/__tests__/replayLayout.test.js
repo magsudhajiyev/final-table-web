@@ -37,6 +37,13 @@ describe('replay layout', () => {
       }
     }
   }
+  it('villain cards use the enlarged clamp values', () => {
+    expect(metrics(360, false).cw).toBeCloseTo(26.5, 1) // 7.36cqw
+    expect(metrics(100, false).cw).toBe(23) // min
+    expect(metrics(2000, false).cw).toBe(46) // max
+    expect(metrics(900, true).cw).toBeCloseTo(39.33, 1) // 4.37cqw
+    expect(metrics(2000, true).cw).toBe(55)
+  })
   it('hero chip sits above the hero cards', () => {
     const m = metrics(900, true)
     const block = seatBlock(m, { hasCards: true, isHero: true })
