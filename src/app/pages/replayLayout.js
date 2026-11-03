@@ -7,7 +7,7 @@ export function metrics(w, land) {
   const cq = w / 100
   return {
     av: clamp(land ? 30 : 28, cq * (land ? 4.6 : 6.2), land ? 46 : 44),
-    cw: clamp(land ? 22 : 20, cq * (land ? 3.8 : 6.4), land ? 48 : 40),
+    cw: clamp(land ? 25 : 23, cq * (land ? 4.37 : 7.36), land ? 55 : 46),
     hcw: clamp(land ? 40 : 34, cq * (land ? 7.6 : 12.5), land ? 88 : 66),
     pw: clamp(60, cq * 13, 98),
     ph: Math.ceil(1.1 * clamp(9, cq * 1.7, 12) + 1.1 * clamp(9, cq * 1.55, 11.5) + 8),
