@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import LandingPage from './LandingPage'
 import HandViewer from './HandViewer'
@@ -6,15 +6,19 @@ import AboutPage from './AboutPage'
 import PrivacyPage from './PrivacyPage'
 import TermsPage from './TermsPage'
 import DeleteAccountPage from './DeleteAccountPage'
-import AdminPage from './AdminPage'
 import { BlogIndex, BlogPost } from './BlogPage'
 import { I18nProvider } from './i18n'
 import { ThemeProvider } from './theme'
 import './index.css'
 
+// Heavy, rarely-visited routes are separate chunks so the landing bundle stays small.
+const AdminPage = React.lazy(() => import('./AdminPage'))
+const PlayerApp = React.lazy(() => import('./app/PlayerApp'))
+
 // Simple path-based routing
 const path = window.location.pathname
 const handMatch = path.match(/^\/hand\/([a-zA-Z0-9]+)$/)
+const isPlayerApp = path === '/app' || path.startsWith('/app/')
 const blogPostMatch = path.match(/^\/blog\/([a-z0-9-]+)$/)
 
 // Per-route <title> / meta description. The default in index.html covers "/".
@@ -24,17 +28,18 @@ const ROUTE_META = {
   '/terms':          { title: 'Terms of Service — Final Table', description: 'The terms that govern your use of Final Table.' },
   '/delete-account': { title: 'Delete Account — Final Table',   description: 'Request deletion of your Final Table account and associated data.' },
   '/admin':          { title: 'Admin — Final Table',            description: 'Final Table admin dashboard.' },
+  '/app':            { title: 'Dashboard — Final Table',        description: 'Your Final Table player dashboard.' },
 }
 const routeMeta = handMatch
   ? { title: 'Shared Hand — Final Table', description: 'View a poker hand shared from Final Table.' }
-  : ROUTE_META[path]
+  : ROUTE_META[isPlayerApp ? '/app' : path]
 if (routeMeta) {
   document.title = routeMeta.title
   const desc = document.querySelector('meta[name="description"]')
   if (desc) desc.setAttribute('content', routeMeta.description)
 }
 // Canonical for non-landing routes
-if (routeMeta && !handMatch) {
+if (routeMeta && !handMatch && !isPlayerApp) {
   const canonical = document.querySelector('link[rel="canonical"]')
   if (canonical) canonical.setAttribute('href', `https://www.finaltable.io${path}`)
 }
@@ -47,7 +52,8 @@ function App() {
   if (path === '/privacy') return <I18nProvider><PrivacyPage /></I18nProvider>
   if (path === '/terms') return <I18nProvider><TermsPage /></I18nProvider>
   if (path === '/delete-account') return <I18nProvider><DeleteAccountPage /></I18nProvider>
-  if (path === '/admin') return <AdminPage />
+  if (path === '/admin') return <Suspense fallback={null}><AdminPage /></Suspense>
+  if (isPlayerApp) return <Suspense fallback={null}><PlayerApp /></Suspense>
   return <ThemeProvider><I18nProvider><LandingPage /></I18nProvider></ThemeProvider>
 }
 

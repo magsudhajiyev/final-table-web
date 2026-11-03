@@ -39,6 +39,28 @@ async function getFirebaseDb() {
   return adminDb
 }
 
+// Mirrors api/_auth.js for local dev: verify the Firebase ID token and check
+// the admin allowlist. Returns true if allowed, else writes 401/403 and false.
+async function guardAdmin(req, res, superOnly = false) {
+  const { bearerToken, isAdminToken, isSuperAdminToken } = await import('./api/_authz.js')
+  const deny = (code, msg) => {
+    res.statusCode = code
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ error: msg }))
+    return false
+  }
+  const token = bearerToken(req.headers.authorization)
+  if (!token) return deny(401, 'Missing bearer token')
+  let decoded
+  try {
+    decoded = await (await getFirebaseAuth()).verifyIdToken(token, true)
+  } catch {
+    return deny(401, 'Invalid or expired token')
+  }
+  const ok = superOnly ? isSuperAdminToken(decoded) : isAdminToken(decoded)
+  return ok || deny(403, 'Forbidden')
+}
+
 function apiDevPlugin() {
   return {
     name: 'api-dev',
@@ -49,6 +71,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         try {
           const db = await getFirebaseDb()
           const q = new URL(req.url, 'http://localhost').searchParams
@@ -105,11 +128,36 @@ function apiDevPlugin() {
         }
       })
 
+      // Runs the real api/export-quota.js handler with an Express-like shim.
+      server.middlewares.use('/api/export-quota', async (req, res) => {
+        try {
+          const env = loadEnv('', process.cwd(), '')
+          if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY && env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+            process.env.FIREBASE_SERVICE_ACCOUNT_KEY = env.FIREBASE_SERVICE_ACCOUNT_KEY
+          }
+          let raw = ''
+          for await (const chunk of req) raw += chunk
+          req.body = raw ? JSON.parse(raw) : {}
+          res.status = (code) => { res.statusCode = code; return res }
+          res.json = (obj) => {
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify(obj))
+          }
+          const { default: handler } = await import('./api/export-quota.js')
+          await handler(req, res)
+        } catch (err) {
+          console.error('[export-quota]', err.message)
+          res.statusCode = 500
+          res.end(JSON.stringify({ error: err.message }))
+        }
+      })
+
       server.middlewares.use('/api/list-auth-users', async (req, res) => {
         if (req.method !== 'GET') {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         try {
           const auth = await getFirebaseAuth()
           const users = []
@@ -142,6 +190,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, true))) return
         let body = ''
         for await (const chunk of req) body += chunk
         const { uid } = JSON.parse(body)
@@ -169,6 +218,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         const env = loadEnv('', process.cwd(), '')
         const key = env.RESEND_API_KEY
         if (!key) {
@@ -193,6 +243,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         const env = loadEnv('', process.cwd(), '')
         const key = env.RESEND_API_KEY
         if (!key) {
@@ -237,6 +288,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         const env = loadEnv('', process.cwd(), '')
         const key = env.RESEND_API_KEY
         if (!key) {
@@ -267,6 +319,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         const env = loadEnv('', process.cwd(), '')
         const key = env.RESEND_API_KEY
         if (!key) {
@@ -318,6 +371,7 @@ function apiDevPlugin() {
           res.statusCode = 405
           return res.end(JSON.stringify({ error: 'Method not allowed' }))
         }
+        if (!(await guardAdmin(req, res, false))) return
         const env = loadEnv('', process.cwd(), '')
         const key = env.RESEND_API_KEY
         if (!key) {
