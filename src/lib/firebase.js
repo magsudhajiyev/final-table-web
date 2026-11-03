@@ -156,7 +156,10 @@ async function fetchAuthUsers() {
   try {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 8000)
-    const res = await fetch('/api/list-auth-users', { signal: controller.signal })
+    const res = await fetch('/api/list-auth-users', {
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${await getAdminIdToken()}` },
+    })
     clearTimeout(timeout)
     if (!res.ok) return []
     const data = await res.json()
@@ -173,7 +176,7 @@ export async function deleteAppUser(id) {
   try {
     await fetch('/api/delete-auth-user', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getAdminIdToken()}` },
       body: JSON.stringify({ uid }),
     })
   } catch { /* Auth deletion failed — continue with Firestore cleanup */ }
@@ -351,3 +354,8 @@ export async function getAllInboxStatuses() {
 export async function markInboxEmailRead(emailId) {
   await setDoc(doc(db, 'inbox_status', emailId), { read: true, updatedAt: serverTimestamp() }, { merge: true })
 }
+
+export async function getAdminIdToken() {
+  return auth.currentUser ? auth.currentUser.getIdToken() : null
+}
+export { auth }

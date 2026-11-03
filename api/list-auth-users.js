@@ -1,10 +1,13 @@
 import './_admin.js'
 import { getAuth } from 'firebase-admin/auth'
+import { requireAdmin } from './_auth.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
+
+  if (!(await requireAdmin(req, res))) return
 
   try {
     const auth = getAuth()

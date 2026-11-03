@@ -1,3 +1,4 @@
+import { requireAdmin } from './_auth.js'
 // Sender domains whose emails should never surface in the admin inbox.
 const BLOCKED_FROM_DOMAINS = ['focusapps.app']
 
@@ -11,6 +12,8 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
+
+  if (!(await requireAdmin(req, res))) return
 
   const key = process.env.RESEND_API_KEY
   if (!key) {
