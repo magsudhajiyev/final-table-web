@@ -1,7 +1,6 @@
 import React, { Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import LandingPage from './LandingPage'
-import HandViewer from './HandViewer'
 import AboutPage from './AboutPage'
 import PrivacyPage from './PrivacyPage'
 import TermsPage from './TermsPage'
@@ -14,6 +13,7 @@ import './index.css'
 // Heavy, rarely-visited routes are separate chunks so the landing bundle stays small.
 const AdminPage = React.lazy(() => import('./AdminPage'))
 const PlayerApp = React.lazy(() => import('./app/PlayerApp'))
+const SharedHand = React.lazy(() => import('./app/pages/SharedHand'))
 
 // Simple path-based routing
 const path = window.location.pathname
@@ -45,7 +45,7 @@ if (routeMeta && !handMatch && !isPlayerApp) {
 }
 
 function App() {
-  if (handMatch) return <HandViewer shareId={handMatch[1]} />
+  if (handMatch) return <Suspense fallback={null}><SharedHand shareId={handMatch[1]} /></Suspense>
   if (blogPostMatch) return <ThemeProvider><I18nProvider><BlogPost slug={blogPostMatch[1]} /></I18nProvider></ThemeProvider>
   if (path === '/blog') return <ThemeProvider><I18nProvider><BlogIndex /></I18nProvider></ThemeProvider>
   if (path === '/about') return <ThemeProvider><I18nProvider><AboutPage /></I18nProvider></ThemeProvider>

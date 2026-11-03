@@ -1,0 +1,24 @@
+/* Public shared-hand page (/hand/:id): phone first, reuses the dashboard replay styles. */
+.fa-shared { min-height: 100vh; }
+.fa-sh-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 14px 16px 32px; box-sizing: border-box; }
+.fa-sh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fa-sh-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; }
+.fa-sh-brand img { border-radius: 8px; }
+.fa-sh-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.fa-sh-title .fa-title { margin: 0; }
+.fa-sh-title p { margin: 2px 0 0; font-size: 13px; }
+.fa-sh-stats { display: flex; justify-content: space-around; gap: 12px; text-align: center; margin-bottom: 12px; }
+.fa-sh-stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fa-sh-stats small { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ds-text-muted, #9A9A9A); }
+.fa-sh-stats .fa-num { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fa-sh-winner { color: var(--ds-warning, #FFB74D); }
+.fa-sh-note, .fa-sh-center { text-align: center; font-size: 13px; }
+.fa-sh-cta { margin-top: 28px; text-align: center; }
+.fa-sh-cta p { margin: 0 0 14px; font-size: 13px; color: var(--ds-text-muted, #9A9A9A); }
+.fa-sh-badges { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fa-sh-badge { display: inline-flex; line-height: 0; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: opacity 0.15s ease; }
+.fa-sh-badge:hover { opacity: 0.85; }
+/* `.fa-root a { color: inherit }` would turn the primary pill's label white on white. */
+.fa-shared a.fa-btn:not(.ghost) { color: var(--ds-bg, #0C0C0C); }
+.fa-shared a.fa-btn.ghost { color: var(--ds-text, #fff); }
+.fa-sh-top .fa-btn { white-space: nowrap; flex-shrink: 0; }
