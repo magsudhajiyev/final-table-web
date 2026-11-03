@@ -65,6 +65,17 @@ function apiDevPlugin() {
   return {
     name: 'api-dev',
     configureServer(server) {
+      // Old Resend admin URLs are served by api/admin-resend.js in prod; in dev
+      // map ?op=<name> back onto the matching /api/<name> middleware below.
+      server.middlewares.use('/api/admin-resend', (req, res, next) => {
+        const u = new URL(req.url, 'http://localhost')
+        const op = u.searchParams.get('op')
+        if (['list-inbox', 'get-email', 'list-templates'].includes(op)) {
+          u.searchParams.delete('op')
+          req.url = `/api/${op}${u.search}`
+        }
+        next()
+      })
       // Mirror api/notification-events.js for local dev.
       server.middlewares.use('/api/notification-events', async (req, res) => {
         if (req.method !== 'GET') {
