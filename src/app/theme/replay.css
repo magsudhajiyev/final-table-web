@@ -84,7 +84,6 @@
 /* Bet chips sit on the seat -> centre line, past the avatar (offset vars set in ReplayTable.jsx) */
 .fa-table-wrap .fa-bet-seat { transform: translate(calc(-50% + var(--fa-ox, 0px)), calc(-50% + var(--fa-oy, 0px))); }
 .fa-table-wrap .fa-pop, .fa-table-wrap .fa-bet { font-family: var(--fa-font-mono); font-size: clamp(9.5px, 1.7cqw, 12.5px); padding: 2px 8px; }
-.fa-table-wrap .fa-bet-fold, .fa-table-wrap .fa-pop-fold { background: rgba(44, 44, 46, 0.9); color: var(--t-text2); }
 .fa-table-wrap .fa-pop-allin { background: var(--t-loss); }
 .fa-table-wrap .fa-pop-check { background: var(--t-profit); color: #0C0C0C; }
 

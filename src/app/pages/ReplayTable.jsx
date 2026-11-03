@@ -97,12 +97,7 @@ export default function ReplayTable({ replay, step, hand, isCash, index = 0, fmt
     const off = placeChip(m, block, toCentre, size)
     return { sp, base, off, block, toCentre, size, vars: { '--fa-ox': `${off.x.toFixed(1)}px`, '--fa-oy': `${off.y.toFixed(1)}px` } }
   }
-  const foldWord = t('app.action.fold')
-  const chipLabel = (s) => (step.folded.includes(s.seat) ? foldWord : step.bets[s.seat] > 0 ? fmt(step.bets[s.seat]) : '')
-  const foldChips = seats.filter((s) => step.folded.includes(s.seat)).map((s) => {
-    const pl = place(s, foldWord)
-    return <BetChip key={`${s.seat}:fold`} pos={pl.sp} vars={pl.vars} reduce={reduce} fwd={false} tone="fold" from={{ x: 0, y: 0 }} sweep={{ x: 0, y: 0 }}>{foldWord}</BetChip>
-  })
+  const chipLabel = (s) => (step.bets[s.seat] > 0 && !step.folded.includes(s.seat) ? fmt(step.bets[s.seat]) : '')
   const chips = seats.filter((s) => step.bets[s.seat] > 0 && !step.folded.includes(s.seat)).map((s) => {
     const pl = place(s, fmt(step.bets[s.seat]))
     return (
@@ -126,7 +121,7 @@ export default function ReplayTable({ replay, step, hand, isCash, index = 0, fmt
         <div className="fa-pot"><AnimatedAmount value={step.pot} fmt={fmt} instant={instant} /></div>
         <div className="fa-pot-label">{potLabel}</div>
       </div>
-      <AnimatePresence initial={false} custom={dir}>{[...foldChips, ...chips]}</AnimatePresence>
+      <AnimatePresence initial={false} custom={dir}>{chips}</AnimatePresence>
       {winners.map((s) => {
         const to = px(polar(s.k, s.n, 1))
         return (
@@ -145,7 +140,8 @@ export default function ReplayTable({ replay, step, hand, isCash, index = 0, fmt
         const won = isResult && (step.winners || []).includes(s.seat)
         const sc = isResult ? showdown[s.seat] || showdown[String(s.seat)] : null
         const cards = s.isHero ? [hero.card1, hero.card2] : sc ? [sc.card1, sc.card2] : []
-        const showPop = fwd && step.kind === 'action' && step.seat === s.seat
+        // Like the app: only CHECK and ALL-IN get a seat marker. Folds show as a dimmed seat; bets/calls/raises show as the chip.
+        const showPop = fwd && step.kind === 'action' && step.seat === s.seat && (step.action === 'check' || step.action === 'allin')
         return (
           <div key={s.seat}>
             <div className={`fa-seat${s.isHero ? ' fa-is-hero' : ''}${active ? ' fa-is-active' : ''}${folded ? ' fa-is-folded' : ''}${won ? ' fa-is-winner' : ''}`}
@@ -158,7 +154,7 @@ export default function ReplayTable({ replay, step, hand, isCash, index = 0, fmt
               </span>
               {showPop && (
                 <ActionPop key={index} reduce={reduce} tone={step.action}>
-                  {t(`app.action.${step.action}`)}{step.put > 0 ? ` ${fmt(step.put)}` : ''}
+                  {t(`app.action.${step.action}`)}
                 </ActionPop>
               )}
               <div className="fa-plate">
