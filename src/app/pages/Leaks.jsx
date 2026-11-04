@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { capture } from '../analytics'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from '../router'
 import { useAppT } from '../strings'
@@ -209,6 +210,7 @@ export function LeaksView({ items, progress, uid }) {
 export default function Leaks({ user, tier, flagOpen }) {
   const t = useAppT()
   const hands = useAllHands(user.uid, tier, { enabled: flagOpen })
+  useEffect(() => { if (flagOpen) capture('web_leaks_viewed', { tier }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (!flagOpen) return <><h1 className="fa-title">{t('app.nav.leaks')}</h1><EmptyState title={t('app.leaks.unavailableTitle')} body={t('app.leaks.unavailableBody')} /></>
   return (
     <>

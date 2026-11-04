@@ -439,6 +439,12 @@ function apiDevPlugin() {
   }
 }
 
+// Vercel names the PostHog key POSTHOG_KEY; Vite only exposes VITE_* to client code, so map it here.
+const posthogEnv = loadEnv('', process.cwd(), '')
+
 export default defineConfig({
   plugins: [react(), apiDevPlugin()],
+  define: {
+    'import.meta.env.VITE_POSTHOG_KEY': JSON.stringify(posthogEnv.POSTHOG_KEY || posthogEnv.VITE_POSTHOG_KEY || ''),
+  },
 })

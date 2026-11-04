@@ -3,10 +3,11 @@ import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { watchAuth } from './authApi'
 import { resolveAccess, flagMode, flagAllows } from '../access'
+import { syncIdentity } from '../analytics'
 
 export function useAuthUser() {
   const [state, setState] = useState({ user: null, loading: true })
-  useEffect(() => watchAuth((user) => setState({ user, loading: false })), [])
+  useEffect(() => watchAuth((user) => { syncIdentity(user); setState({ user, loading: false }) }), [])
   return state
 }
 

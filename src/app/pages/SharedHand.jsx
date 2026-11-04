@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { MotionConfig } from 'framer-motion'
-import { db } from '../../lib/firebase'
+import { onAuthStateChanged } from 'firebase/auth'
+import { db, auth } from '../../lib/firebase'
+import { initAnalytics, syncIdentity, capture } from '../analytics'
 import '../theme/tokens.css'
 import '../theme/app.css'
 import '../theme/motion.css'
@@ -22,7 +24,7 @@ function Header({ t }) {
         <img src="/app-assets/logo.png" alt="" width="32" height="32" />
         <b>Final Table</b>
       </a>
-      <a href="#get-app" className="fa-btn small">{t('app.shared.getApp')}</a>
+      <a href="#get-app" className="fa-btn small" onClick={() => capture('shared_hand_get_app_clicked', { store: 'cta' })}>{t('app.shared.getApp')}</a>
     </header>
   )
 }
@@ -30,6 +32,12 @@ function Header({ t }) {
 export default function SharedHand({ shareId }) {
   const t = useAppT()
   const [state, setState] = useState({ loading: true, data: null })
+  // Anonymous visitors are allowed; identify only if a real signed-in user is already present.
+  useEffect(() => {
+    initAnalytics({ surface: 'shared_hand' })
+    capture('shared_hand_viewed')
+    try { return onAuthStateChanged(auth, (u) => { if (u && !u.isAnonymous) syncIdentity(u) }) } catch { return undefined }
+  }, [])
   useEffect(() => {
     document.body.classList.add('fa-body')
     return () => document.body.classList.remove('fa-body')
@@ -80,7 +88,7 @@ export default function SharedHand({ shareId }) {
           )}
           <section className="fa-sh-cta" id="get-app">
             <p>{t('app.shared.tagline')}</p>
-            <StoreBadges />
+            <StoreBadges onStore={(store) => capture('shared_hand_get_app_clicked', { store })} />
           </section>
         </div>
       </div>

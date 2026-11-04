@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { capture } from '../analytics'
 import { Link } from '../router'
 import { useAppT } from '../strings'
 import { GlassyCard, SectionHeader, EmptyState, Segmented, Chip, LoadProgress, SkeletonCard } from '../ui'
@@ -118,6 +119,7 @@ export function presetFromSearch(search) {
 export default function Range({ user, tier }) {
   const t = useAppT()
   const hands = useAllHands(user.uid, tier)
+  useEffect(() => { capture('web_range_grid_viewed', { tier }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <h1 className="fa-title">{t('app.nav.range')}</h1>
