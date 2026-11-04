@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useAppT } from '../strings'
 import { formatAmount, formatNet } from '../format'
 import { navigate } from '../router'
+import { capture, markHandVia } from '../analytics'
 import { PlayingCard } from '../../lib/hand/cards'
 import '../theme/stackchart.css'
 
@@ -91,7 +92,7 @@ export default function StackChart({ history, isCash, hands, visibleHands, sessi
   const leave = useCallback(() => { pending.current = null; setHover(null); setArmed(null) }, [])
   const open = (i) => {
     const num = pts[i]?.hand
-    if (sessionId != null && num != null && handInfo(visibleHands || hands, num)) navigate(`/app/hands/${encodeURIComponent(sessionId)}/${num}`)
+    if (sessionId != null && num != null && handInfo(visibleHands || hands, num)) { capture('web_stack_chart_hand_clicked'); markHandVia('stack_chart'); navigate(`/app/hands/${encodeURIComponent(sessionId)}/${num}`) }
   }
   const click = (e) => {
     const i = idxAt(e.clientX)

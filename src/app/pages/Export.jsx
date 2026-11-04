@@ -8,6 +8,7 @@ import { parseScope, selectForExport, sessionsFromItems, countHands, renderExpor
 import { formats } from '../../core/export/index.js'
 import { makeFileName, downloadText } from '../../core/export/download.js'
 import { formatDate } from '../format'
+import { capture } from '../analytics'
 import { EASE_OUT } from '../motion'
 
 const HINT_KEY = { pokerstars: 'app.export.hint.pokerstars', csv: 'app.export.hint.csv', ohh: 'app.export.hint.ohh', phh: 'app.export.hint.phh', 'solver-spot': 'app.export.hint.solver' }
@@ -88,6 +89,7 @@ export default function Export({ user, tier }) {
     if (!text) { setMsg({ key: 'app.export.nothing', tone: 'error' }); setBusy(false); return }
     const name = sel.groups.length === 1 ? sel.groups[0].session.sessionName : ''
     downloadText(text, { filename: makeFileName({ sessionName: name, ext: format.ext }), mime: format.mime })
+    capture('web_export_downloaded', { format: format.id, count: total })
     setMsg({ key: 'app.export.done', params: { n: total }, tone: 'note' })
     setBusy(false); loadQuota()
   }

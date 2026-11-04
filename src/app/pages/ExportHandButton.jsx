@@ -4,6 +4,7 @@ import { useAppT } from '../strings'
 import { PrimaryButton } from '../ui'
 import { getQuota, consumeQuota, remaining } from '../data/exportQuota'
 import { buildHandText, writeClipboard, quotaMessageKey } from '../data/handExport'
+import { capture } from '../analytics'
 
 // One click: build the PokerStars text, check the quota (Pro only, like Export.jsx),
 // copy to the clipboard. With ClipboardItem the quota check runs INSIDE the clipboard
@@ -26,7 +27,7 @@ export default function ExportHandButton({ hand, session, sessionId, tier }) {
   const outOfQuota = limited && remaining(q) === 0
 
   const show = (m, ms) => { if (btnRef.current) setCaretX(btnRef.current.offsetWidth / 2); setMsg({ ...m, id: ++idRef.current }); clearTimeout(timer.current); if (ms) timer.current = setTimeout(() => setMsg(null), ms) }
-  const fail = (key) => show({ key, params: { limit: q?.limit ?? 30 }, tone: 'error' }, 4500)
+  const fail = (key, result = 'failed') => { capture('web_hand_exported', { format: 'pokerstars', result }); show({ key, params: { limit: q?.limit ?? 30 }, tone: 'error' }, 4500) }
 
   const run = async () => {
     setBusy(true); setMsg(null); setRetryText(null)
@@ -41,24 +42,24 @@ export default function ExportHandButton({ hand, session, sessionId, tier }) {
         return new Blob([text], { type: 'text/plain' })
       })
       blobP.catch(() => {})
-      let copied = false
+      let copied = false, viaClipboardItem = false
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) {
-        try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blobP })]); copied = true } catch { /* try the fallbacks */ }
+        try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blobP })]); copied = true; viaClipboardItem = true } catch { /* try the fallbacks */ }
       }
       if (!copied) {
         res = res || await quotaP
-        if (!res.allowed) return fail(quotaMessageKey(res.reason))
+        if (!res.allowed) return fail(quotaMessageKey(res.reason), 'quota_blocked')
         copied = await writeClipboard(text)
       }
-      if (!res || !res.allowed) return fail(quotaMessageKey(res && res.reason))
-      if (copied) { show({ key: 'app.replay.copiedShort', tone: 'note' }, 1600); loadQuota() } else { setRetryText(text); fail('app.replay.copyFailedShort') }
+      if (!res || !res.allowed) return fail(quotaMessageKey(res && res.reason), 'quota_blocked')
+      if (copied) { capture('web_hand_exported', { format: 'pokerstars', result: viaClipboardItem ? 'copied' : 'fallback' }); show({ key: 'app.replay.copiedShort', tone: 'note' }, 1600); loadQuota() } else { setRetryText(text); fail('app.replay.copyFailedShort') }
     } finally {
       setBusy(false)
     }
   }
   const retry = async () => {
     const ok = await writeClipboard(retryText)
-    if (ok) { setRetryText(null); show({ key: 'app.replay.copiedShort', tone: 'note' }, 1600) } else fail('app.replay.copyFailedShort')
+    if (ok) { setRetryText(null); capture('web_hand_exported', { format: 'pokerstars', result: 'fallback' }); show({ key: 'app.replay.copiedShort', tone: 'note' }, 1600) } else fail('app.replay.copyFailedShort')
   }
   const tip = {
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.85 },

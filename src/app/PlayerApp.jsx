@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { pageVariants } from './motion'
 import './theme/tokens.css'
@@ -21,6 +21,10 @@ import Export from './pages/Export'
 import { flagMode, flagAllows } from './access'
 import { useCurrency, setCurrencyCode, resolveCurrencyCode } from './currency'
 import { EmptyState } from './ui'
+import { initAnalytics, capture, pageview, setPersonProps } from './analytics'
+
+// Route -> id-free path for $pageview (session / hand ids are not sent).
+const ROUTE_PATHS = { overview: '/app', sessions: '/app/sessions', session: '/app/sessions/:id', hand: '/app/hands/:sessionId/:n', stats: '/app/stats', leaks: '/app/leaks', range: '/app/range', export: '/app/export' }
 
 function Page({ route, user, tier, flags }) {
   const t = useAppT()
@@ -50,6 +54,8 @@ export default function PlayerApp() {
     setCurrencyCode(resolveCurrencyCode(docCurrency))
   }, [docCurrency])
 
+  useEffect(() => { initAnalytics({ surface: 'dashboard' }) }, [])
+
   useEffect(() => {
     document.body.classList.add('fa-body')
     document.title = t('app.docTitle')
@@ -74,6 +80,28 @@ export default function PlayerApp() {
       </Shell>
     )
   }
+  const openedRef = useRef(false)
+  const deniedRef = useRef(null)
+  const ready = !!user && access.status === 'ready'
+  const tierNow = ready ? access.tier : undefined
+  const reason = stage === 'unavailable' ? 'flag_off' : stage === 'locked' ? 'no_tier' : null
+  useEffect(() => {
+    if (!ready || openedRef.current) return
+    openedRef.current = true
+    capture('web_dashboard_opened', { tier: tierNow || 'free', access_granted: !!access.allowed && !!access.flagOpen })
+    setPersonProps({ tier: tierNow || 'free', ...(docCurrency ? { currency: docCurrency } : {}) })
+  }, [ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready && docCurrency) setPersonProps({ currency: docCurrency }) }, [ready, docCurrency])
+  useEffect(() => {
+    if (!reason || deniedRef.current === reason) return
+    deniedRef.current = reason
+    capture('web_access_denied', { reason, tier: tierNow || 'free' })
+  }, [reason]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (stage !== 'shell') return
+    pageview(ROUTE_PATHS[matchRoute(path).name] || '/app/notfound')
+  }, [stage, path])
+
   // Stage swap (sign-in -> dashboard etc.) is a plain cross-fade.
   return (
     <MotionConfig reducedMotion="user">

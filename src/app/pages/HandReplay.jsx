@@ -14,6 +14,7 @@ import ReplayTable from './ReplayTable'
 import ExportHandButton from './ExportHandButton'
 import ReplayLog from './ReplayLog'
 import { resolveHandNav } from './handNav'
+import { capture, consumeHandVia, markHandVia } from '../analytics'
 
 const STREET_KEYS = { preflop: 'app.street.preflop', flop: 'app.street.flop', turn: 'app.street.turn', river: 'app.street.river', showdown: 'app.street.showdown' }
 
@@ -83,7 +84,7 @@ export function ReplayBody({ hand, tier, session }) {
   const [unit, setUnit] = useState(loadUnit)
   const eff = bb > 0 ? unit : 'chips'
   const fmt = useMemo(() => makeFormatter(eff, bb, isCash), [eff, bb, isCash])
-  const pickUnit = (u) => { setUnit(u); saveUnit(u) }
+  const pickUnit = (u) => { setUnit(u); saveUnit(u); capture('web_bb_mode_toggled', { unit: u }) }
   return (
     <>
       <div className="fa-replay">
@@ -127,13 +128,18 @@ export function ReplayBody({ hand, tier, session }) {
 const handPath = (sessionId, n) => `/app/hands/${encodeURIComponent(sessionId)}/${n}`
 
 function HandNav({ nav, sessionId, t }) {
-  const go = (n) => { if (n != null) navigate(handPath(sessionId, n)) }
+  const go = (n, via = 'button') => {
+    if (n == null) return
+    capture('web_hand_nav', { direction: n === nav.prev ? 'prev' : 'next', via })
+    markHandVia('nav')
+    navigate(handPath(sessionId, n))
+  }
   useEffect(() => {
     const on = (e) => {
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === '[') go(nav.prev)
-      else if (e.key === ']') go(nav.next)
+      if (e.key === '[') go(nav.prev, 'key')
+      else if (e.key === ']') go(nav.next, 'key')
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
@@ -158,6 +164,13 @@ export default function HandReplay({ user, tier, sessionId, handNumber }) {
   const hState = useHands(sessionId)
   const hand = (hState.data || []).find((h) => Number(h.handNumber) === Number(handNumber))
   const nav = useMemo(() => resolveHandNav(hState.data, handNumber), [hState.data, handNumber])
+  const viewedRef = useRef(null)
+  const handId = hand ? hand.id : null
+  useEffect(() => {
+    if (!handId || viewedRef.current === handId) return
+    viewedRef.current = handId
+    capture('web_hand_replay_viewed', { via: consumeHandVia() })
+  }, [handId])
   const loading = { loading: sState.loading || hState.loading, error: sState.error || hState.error }
   // Direction of travel (1 = later hand) for the slide; mutating refs in render is idempotent.
   const prevN = useRef(Number(handNumber)), dir = useRef(1)

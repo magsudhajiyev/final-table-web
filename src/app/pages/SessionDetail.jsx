@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from '../router'
 import { useAppT } from '../strings'
 import { GlassyCard, SectionHeader, StatRow, EmptyState, PillLabel, CountUp, StaggerList, StaggerItem, SkeletonCard, SkeletonList, Skeleton } from '../ui'
@@ -8,6 +9,7 @@ import { formatDate, formatStakes, formatDuration, formatNet, formatAmount } fro
 import { Status, netTone } from './Common'
 import { exportLink } from '../exportModel'
 import StackChart from './StackChart'
+import { capture, markHandVia } from '../analytics'
 
 function HandRow({ h, sessionId, isCash }) {
   const t = useAppT()
@@ -15,7 +17,7 @@ function HandRow({ h, sessionId, isCash }) {
   const board = boardCards(h)
   return (
     <StaggerItem lift>
-    <Link to={`/app/hands/${encodeURIComponent(sessionId)}/${h.handNumber}`} className="fa-row">
+    <Link to={`/app/hands/${encodeURIComponent(sessionId)}/${h.handNumber}`} className="fa-row" onClick={() => markHandVia('list')}>
       <span className="fa-hand-row">
         <span className="fa-hand-num">#{h.handNumber}</span>
         <span className="fa-cards">{heroCards(h).map((c, i) => <PlayingCard key={i} card={c} size="mini" />)}</span>
@@ -38,6 +40,11 @@ export default function SessionDetail({ user, tier, id }) {
   const sState = useSession(user.uid, tier, id)
   const hState = useHands(id)
   const s = sState.data
+  const handsCount = hState.data ? hState.data.length : null
+  useEffect(() => {
+    if (!s || handsCount == null) return
+    capture('web_session_viewed', { game_type: s.isCash ? 'cash' : 'tournament', hands: handsCount })
+  }, [id, !!s, handsCount != null]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <Link to="/app/sessions" className="fa-crumb">← {t('app.nav.sessions')}</Link>
