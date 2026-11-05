@@ -2880,6 +2880,241 @@ function NotificationsTab() {
 }
 
 /* ══════════════════════════════════════════════
+   SEND PUSH TAB
+   ══════════════════════════════════════════════ */
+
+const PUSH_TITLE_MAX = 65
+const PUSH_BODY_MAX = 240
+// Only actions already-released app builds handle (see api/_push_campaign.js).
+const PUSH_TAP_ACTIONS = [
+  { value: 'open_app', label: 'Open the app (open/convert not tracked)' },
+  { value: 'daily_challenge', label: 'Open the Daily Challenge (open tracked)' },
+]
+const PUSH_AUDIENCES = [
+  { value: 'all', label: 'All users' },
+  { value: 'active7', label: 'Active in the last 7 days' },
+  { value: 'active30', label: 'Active in the last 30 days' },
+  { value: 'lapsed14', label: 'Lapsed 14+ days' },
+]
+const PUSH_LOCALES = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ro', 'ru', 'pl', 'sk', 'uk']
+const PUSH_EXCLUDE_LABELS = {
+  master_off: 'Notifications switched off',
+  no_offers_opt_in: 'No offers opt-in',
+  no_locale: 'No language recorded',
+  locale_mismatch: 'Other language',
+  no_fcm_token: 'No push token',
+}
+const PUSH_EMPTY = { title: '', body: '', category: 'service', audience: 'all', tapAction: 'daily_challenge', imageUrl: '', locale: '' }
+
+function pushImageOk(url) {
+  try { return new URL(url).protocol === 'https:' } catch { return false }
+}
+
+async function pushApi(payload) {
+  const res = await fetch('/api/admin-push', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authInit()).headers },
+    body: JSON.stringify(payload),
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw Object.assign(new Error(json.error || `HTTP ${res.status}`), { status: res.status, body: json })
+  return json
+}
+
+function PushPhonePreview({ form }) {
+  return (
+    <div style={{ background: '#0f0f0f', border: '1px solid #262626', borderRadius: 24, padding: 16, maxWidth: 340, width: '100%' }}>
+      <div style={{ color: '#666', fontSize: 11, textAlign: 'center', marginBottom: 10 }}>Lock screen preview</div>
+      <div style={{ background: '#222', borderRadius: 14, padding: 12, display: 'flex', gap: 10 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 8, background: '#A2F69A', color: '#0a0a0a', fontWeight: 700, display: 'grid', placeItems: 'center', flexShrink: 0 }}>FT</div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ color: '#fff', fontWeight: 600, fontSize: 14, overflowWrap: 'anywhere' }}>{form.title || 'Title'}</div>
+          <div style={{ color: '#bbb', fontSize: 13, marginTop: 2, overflowWrap: 'anywhere' }}>{form.body || 'Message body'}</div>
+          {pushImageOk(form.imageUrl) && <img src={form.imageUrl} alt="" style={{ width: '100%', borderRadius: 8, marginTop: 8, maxHeight: 140, objectFit: 'cover' }} />}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PushTab({ onToast }) {
+  const [form, setForm] = useState(PUSH_EMPTY)
+  const [testedSig, setTestedSig] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState(null) // { preview, key }
+  const [preview, setPreview] = useState(null)
+  const [history, setHistory] = useState([])
+  const [historyLoading, setHistoryLoading] = useState(true)
+  const sig = JSON.stringify(form)
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setConfirm(null); setPreview(null) }
+
+  const valid = form.title.trim() && form.title.length <= PUSH_TITLE_MAX &&
+    form.body.trim() && form.body.length <= PUSH_BODY_MAX &&
+    (!form.imageUrl || pushImageOk(form.imageUrl))
+  const payload = () => ({ ...form, imageUrl: form.imageUrl.trim() || undefined, locale: form.locale || undefined })
+
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true)
+    try { setHistory((await pushApi({ action: 'history' })).rows || []) }
+    catch (err) { console.error(err) }
+    finally { setHistoryLoading(false) }
+  }, [])
+  useEffect(() => { loadHistory() }, [loadHistory])
+
+  const run = async (fn) => {
+    setBusy(true)
+    try { await fn() } catch (err) { onToast(err.message, 'error') } finally { setBusy(false) }
+  }
+
+  const checkRecipients = () => run(async () => {
+    setPreview(await pushApi({ action: 'preview', ...payload() }))
+  })
+  const sendTest = () => run(async () => {
+    await pushApi({ action: 'test', ...payload() })
+    setTestedSig(sig)
+    onToast('Test push sent to you', 'success')
+  })
+  const review = () => run(async () => {
+    const p = await pushApi({ action: 'preview', ...payload() })
+    setPreview(p)
+    setConfirm({ preview: p, key: crypto.randomUUID() })
+  })
+  const sendNow = () => run(async () => {
+    try {
+      const r = await pushApi({ action: 'send', ...payload(), confirmCount: confirm.preview.recipients, idempotencyKey: confirm.key })
+      onToast(r.duplicate ? 'Already sent (duplicate ignored)' : `Sent to ${r.sent} users`, 'success')
+      setConfirm(null)
+      setForm(PUSH_EMPTY)
+      setTestedSig(null)
+      setPreview(null)
+      loadHistory()
+    } catch (err) {
+      if (err.status === 409) { setConfirm(null); onToast(`Recipient count changed to ${err.body.recipients}. Review again.`, 'error'); return }
+      throw err
+    }
+  })
+
+  const resumeCampaign = (id) => run(async () => {
+    const r = await pushApi({ action: 'resume', idempotencyKey: id })
+    onToast(r.duplicate ? 'Nothing to resume' : `Resumed: ${r.sent} recipients complete`, 'success')
+    loadHistory()
+  })
+
+  const tested = testedSig === sig
+  const field = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: '#888', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 500 }
+
+  return (
+    <>
+      <div className="adm-header"><h1 className="adm-page-title">Send push</h1></div>
+      <p className="adm-stats-intro">Compose a push, send a test to yourself, then review the exact recipient count before sending. Works with the app builds already released.</p>
+
+      <div className="adm-push-grid">
+        <div className="adm-push-form">
+          <label style={field}>Title ({form.title.length}/{PUSH_TITLE_MAX})
+            <input className="adm-modal-input" maxLength={PUSH_TITLE_MAX} value={form.title} onChange={e => set('title', e.target.value)} />
+          </label>
+          <label style={field}>Message ({form.body.length}/{PUSH_BODY_MAX})
+            <textarea className="adm-modal-input adm-modal-textarea" maxLength={PUSH_BODY_MAX} value={form.body} onChange={e => set('body', e.target.value)} />
+          </label>
+          <label style={field}>Category
+            <select className="adm-modal-input" value={form.category} onChange={e => set('category', e.target.value)}>
+              <option value="service">Service (respects notifications switch)</option>
+              <option value="promotional">Promotional (offers opt-in only)</option>
+            </select>
+          </label>
+          {form.category === 'promotional' && (
+            <div className="adm-push-note">Promotional pushes reach only users who explicitly opted in to offers (<code>notif.offers</code>). Reach is limited until the app records that choice; the recipient count below is exact.</div>
+          )}
+          <label style={field}>Audience
+            <select className="adm-modal-input" value={form.audience} onChange={e => set('audience', e.target.value)}>
+              {PUSH_AUDIENCES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+            </select>
+          </label>
+          <label style={field}>Language (optional)
+            <select className="adm-modal-input" value={form.locale} onChange={e => set('locale', e.target.value)}>
+              <option value="">Any language</option>
+              {PUSH_LOCALES.map(l => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </label>
+          <div className="adm-push-note">Subscription tier filtering is not offered: <code>subscriptionTier</code> is empty on all users. Language only matches users whose app has recorded <code>notif.locale</code>.</div>
+          <label style={field}>When tapped
+            <select className="adm-modal-input" value={form.tapAction} onChange={e => set('tapAction', e.target.value)}>
+              {PUSH_TAP_ACTIONS.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+            </select>
+          </label>
+          <label style={field}>Image URL (optional, https)
+            <input className="adm-modal-input" value={form.imageUrl} onChange={e => set('imageUrl', e.target.value)} placeholder="https://finaltable.io/email/coach-duke.png" />
+          </label>
+          {form.imageUrl && !pushImageOk(form.imageUrl) && <div className="adm-push-note" style={{ color: '#e66767' }}>Image must be a valid https URL.</div>}
+
+          <div className="adm-push-actions">
+            <button className="adm-refresh-btn" disabled={!valid || busy} onClick={checkRecipients}>Check recipients</button>
+            <button className="adm-refresh-btn" disabled={!valid || busy} onClick={sendTest}>Send test to me</button>
+            <button className="adm-email-send-btn" disabled={!valid || busy || !tested} onClick={review}>Review &amp; send</button>
+          </div>
+          {!tested && valid && <div className="adm-push-note">Send a test to yourself first. Any edit requires a new test.</div>}
+        </div>
+
+        <div className="adm-push-side">
+          <PushPhonePreview form={form} />
+          {preview && (
+            <div className="adm-push-note" style={{ maxWidth: 340, width: '100%' }}>
+              <strong style={{ color: '#fff' }}>{preview.recipients}</strong> will receive this ({preview.audienceMatched} match the audience of {preview.totalUsers} users).
+              {Object.entries(preview.excluded).filter(([, n]) => n > 0).map(([k, n]) => (
+                <div key={k}>{n} excluded: {PUSH_EXCLUDE_LABELS[k] || k}</div>
+              ))}
+              {preview.recipients > preview.maxRecipients && <div style={{ color: '#e66767' }}>Over the {preview.maxRecipients} per-send limit. Narrow the audience.</div>}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {confirm && (
+        <div className="adm-push-confirm">
+          <div style={{ color: '#fff', fontSize: 16, fontWeight: 600 }}>Send to {confirm.preview.recipients} users?</div>
+          <div style={{ color: '#aaa', fontSize: 13 }}>
+            “{form.title}” · {PUSH_AUDIENCES.find(a => a.value === form.audience).label}{form.locale ? ` · ${form.locale}` : ''} · {form.category}. This cannot be undone.
+          </div>
+          <div className="adm-push-actions">
+            <button className="adm-refresh-btn" disabled={busy} onClick={() => setConfirm(null)}>Cancel</button>
+            <button className="adm-email-send-btn" disabled={busy || confirm.preview.recipients < 1 || confirm.preview.recipients > confirm.preview.maxRecipients} onClick={sendNow}>
+              {busy ? 'Sending...' : `Send to ${confirm.preview.recipients}`}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <h2 style={{ color: '#fff', fontSize: 16, margin: '32px 0 12px' }}>Campaign history</h2>
+      {historyLoading ? <div className="adm-loading">Loading...</div> : history.length === 0 ? (
+        <div className="adm-empty" style={{ padding: 20 }}>No campaigns yet.</div>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead><tr><th>Sent</th><th>Title</th><th>Audience</th><th>Delivered</th><th>Opened</th><th>Converted</th><th>Status</th></tr></thead>
+            <tbody>
+              {history.map(c => (
+                <tr key={c.id}>
+                  <td>{fmtWhen(c.createdAt)}</td>
+                  <td>{c.title}</td>
+                  <td>{(PUSH_AUDIENCES.find(a => a.value === c.audience) || {}).label || c.audience}{c.locale ? ` · ${c.locale}` : ''} · {c.category}</td>
+                  <td>{c.sent}/{c.recipients}</td>
+                  <td>{c.tapAction === 'daily_challenge' ? c.opened : '—'}</td>
+                  <td>{c.tapAction === 'daily_challenge' ? c.converted : '—'}</td>
+                  <td>{c.status}{c.canResume && (
+                    <button className="adm-refresh-btn" style={{ marginLeft: 8 }} disabled={busy} onClick={() => resumeCampaign(c.id)}>Resume</button>
+                  )}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <button className="adm-refresh-btn" style={{ marginTop: 12 }} onClick={loadHistory}>Refresh history</button>
+    </>
+  )
+}
+
+/* ══════════════════════════════════════════════
    DASHBOARD SHELL
    ══════════════════════════════════════════════ */
 
@@ -2935,6 +3170,7 @@ function Dashboard() {
     { id: 'users', label: 'Users' },
     { id: 'statistics', label: 'Statistics' },
     { id: 'notifications', label: 'Notifications' },
+    { id: 'push', label: 'Send push' },
     { id: 'hands', label: 'Shared Hands' },
     { id: 'inbox', label: 'Inbox', badge: inboxCount || null },
     { id: 'email', label: 'Email' },
@@ -2970,6 +3206,7 @@ function Dashboard() {
         {activeTab === 'users' && <AppUsersTab onToast={showToast} />}
         {activeTab === 'statistics' && <StatisticsTab />}
         {activeTab === 'notifications' && <NotificationsTab />}
+        {activeTab === 'push' && <PushTab onToast={showToast} />}
         {activeTab === 'hands' && <SharedHandsTab />}
         {activeTab === 'inbox' && <InboxTab onToast={showToast} onMarkRead={() => setInboxCount(prev => Math.max(0, prev - 1))} />}
         {activeTab === 'email' && <EmailTab onToast={showToast} />}
