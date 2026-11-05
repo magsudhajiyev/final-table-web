@@ -136,6 +136,55 @@ describe('admin-push', () => {
     expect([utc, plus14]).toContain(ev.dayKey)
   })
 
+  describe('selected audience', () => {
+    const sel = { ...content, audience: 'selected' }
+    beforeEach(() => {
+      store.users = [
+        mkDoc('u1', { displayName: 'Mihai Pop', email: 'm@x.io', notif: {} }),
+        mkDoc('u2', { displayName: 'Mihai Off', notif: { master: false } }),
+        mkDoc('u3', { displayName: 'Other', notif: {} }),
+      ]
+      store.tokens = [mkDoc('t1', { userId: 'u1' }), mkDoc('t2', { userId: 'u2' }), mkDoc('t3', { userId: 'u3' })]
+    })
+    it('search works for admin and writes nothing', async () => {
+      const r = await call({ action: 'search', query: ' mihai ' })
+      expect(r.code).toBe(200)
+      expect(r.body.rows.map((x) => x.uid).sort()).toEqual(['u1', 'u2'])
+      expect(r.body.rows.find((x) => x.uid === 'u2').master).toBe(false)
+      expect(r.body.rows[0].notif).toBeUndefined()
+      expect(store.writes).toHaveLength(0)
+      expect(store.campaigns.size).toBe(0)
+    })
+    it('search refuses unauthenticated callers', async () => {
+      const r = await call({ action: 'search', query: 'mihai' }, {})
+      expect(r.body).toBeNull()
+      expect(store.writes).toHaveLength(0)
+    })
+    it('send delivers only to picked users', async () => {
+      const r = await call({ action: 'send', ...sel, uids: ['u1', 'u2'], confirmCount: 1, idempotencyKey: KEY })
+      expect(r.code).toBe(200)
+      expect(r.body.sent).toBe(1)
+      const ids = store.writes.filter((w) => w[0] === 'user_notifications').map((w) => w[2].userId)
+      expect(ids).toEqual(['u1'])
+      expect(store.campaigns.get(KEY).recipientUids).toEqual(['u1'])
+    })
+    it('count check is strict', async () => {
+      const r = await call({ action: 'send', ...sel, uids: ['u1', 'u2'], confirmCount: 2, idempotencyKey: KEY })
+      expect(r.code).toBe(409)
+      expect(r.body.recipients).toBe(1)
+      expect(store.writes).toHaveLength(0)
+    })
+    it('preview reports the picked subset', async () => {
+      const r = await call({ action: 'preview', ...sel, uids: ['u1', 'u2'] })
+      expect(r.body.audienceMatched).toBe(2)
+      expect(r.body.recipients).toBe(1)
+    })
+    it('send without uids is rejected', async () => {
+      const r = await call({ action: 'send', ...sel, confirmCount: 1, idempotencyKey: KEY })
+      expect(r.code).toBe(400)
+    })
+  })
+
   describe('resume', () => {
     const body = { action: 'send', ...content, confirmCount: 1, idempotencyKey: KEY }
     it('a failed send is marked failed and a retry with the same key finishes it', async () => {

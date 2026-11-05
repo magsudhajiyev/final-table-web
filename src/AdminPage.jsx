@@ -2892,6 +2892,7 @@ const PUSH_TAP_ACTIONS = [
 ]
 const PUSH_AUDIENCES = [
   { value: 'all', label: 'All users' },
+  { value: 'selected', label: 'Specific users' },
   { value: 'active7', label: 'Active in the last 7 days' },
   { value: 'active30', label: 'Active in the last 30 days' },
   { value: 'lapsed14', label: 'Lapsed 14+ days' },
@@ -2904,6 +2905,7 @@ const PUSH_EXCLUDE_LABELS = {
   locale_mismatch: 'Other language',
   no_fcm_token: 'No push token',
 }
+const PUSH_MAX_PICKED = 100
 const PUSH_EMPTY = { title: '', body: '', category: 'service', audience: 'all', tapAction: 'daily_challenge', imageUrl: '', locale: '' }
 
 function pushImageOk(url) {
@@ -2937,21 +2939,115 @@ function PushPhonePreview({ form }) {
   )
 }
 
+const pushUserName = (u) => u.displayName || u.email || u.uid
+
+// Why this user would not get THIS push (null = reachable).
+function pushUserStatus(u, category) {
+  if (!u.hasToken) return 'No push token'
+  if (!u.master) return 'Notifications off'
+  if (category === 'promotional' && !u.offers) return 'No offers opt-in'
+  return null
+}
+
+function PushUserPicker({ picked, setPicked, category, onToast }) {
+  const [query, setQuery] = useState('')
+  const [rows, setRows] = useState([])
+  const [searching, setSearching] = useState(false)
+  const q = query.trim()
+  const full = picked.length >= PUSH_MAX_PICKED
+
+  useEffect(() => {
+    if (q.length < 2) { setRows([]); setSearching(false); return undefined }
+    let stale = false
+    setSearching(true)
+    const t = setTimeout(async () => {
+      try {
+        const r = await pushApi({ action: 'search', query: q })
+        if (!stale) setRows(r.rows || [])
+      } catch (err) {
+        if (!stale) onToast(err.message, 'error')
+      } finally {
+        if (!stale) setSearching(false)
+      }
+    }, 250)
+    return () => { stale = true; clearTimeout(t) }
+  }, [q, onToast])
+
+  const add = (u) => {
+    if (full || picked.some(p => p.uid === u.uid)) return
+    setPicked([...picked, u])
+    setQuery('')
+  }
+  const remove = (uid) => setPicked(picked.filter(p => p.uid !== uid))
+  const shown = rows.filter(r => !picked.some(p => p.uid === r.uid))
+  const label = { fontSize: 12, color: '#888', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 500 }
+
+  return (
+    <div className="adm-push-picker" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <label style={{ ...label, display: 'flex', flexDirection: 'column', gap: 6 }}>Search users by name
+        <input className="adm-modal-input" value={query} onChange={e => setQuery(e.target.value)} placeholder="Name, @username or email" disabled={full} />
+      </label>
+      {searching && <div className="adm-push-note">Searching...</div>}
+      {!searching && q.length >= 2 && shown.length === 0 && rows.length === 0 && <div className="adm-push-note">No users found</div>}
+      {shown.length > 0 && (
+        <div className="adm-push-results">
+          {shown.map(u => {
+            const st = pushUserStatus(u, category)
+            return (
+              <button type="button" key={u.uid} className="adm-push-result" onClick={() => add(u)}>
+                <span style={{ color: '#fff' }}>{pushUserName(u)}</span>
+                <span className="adm-push-muted">{[u.username && `@${u.username}`, u.email].filter(Boolean).join(' · ')}</span>
+                {st && <span className="adm-push-warn">{st}</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      <div style={label}>Selected ({picked.length}/{PUSH_MAX_PICKED})</div>
+      {full && <div className="adm-push-note">Limit of {PUSH_MAX_PICKED} users reached.</div>}
+      {picked.length > 0 && (
+        <div className="adm-push-chips">
+          {picked.map(u => {
+            const st = pushUserStatus(u, category)
+            return (
+              <span key={u.uid} className="adm-push-chip">
+                {pushUserName(u)}
+                {st && <span className="adm-push-warn">{st}</span>}
+                <button type="button" aria-label={`Remove ${pushUserName(u)}`} onClick={() => remove(u.uid)}>×</button>
+              </span>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function PushTab({ onToast }) {
   const [form, setForm] = useState(PUSH_EMPTY)
   const [testedSig, setTestedSig] = useState(null)
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(null) // { preview, key }
   const [preview, setPreview] = useState(null)
+  const [picked, setPicked] = useState([])
   const [history, setHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
   const sig = JSON.stringify(form)
   const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setConfirm(null); setPreview(null) }
+  // Who receives it is not part of the message, so it stays out of `sig`.
+  const changePicked = (next) => { setPicked(next); setConfirm(null); setPreview(null) }
+  const isSel = form.audience === 'selected'
 
   const valid = form.title.trim() && form.title.length <= PUSH_TITLE_MAX &&
     form.body.trim() && form.body.length <= PUSH_BODY_MAX &&
-    (!form.imageUrl || pushImageOk(form.imageUrl))
-  const payload = () => ({ ...form, imageUrl: form.imageUrl.trim() || undefined, locale: form.locale || undefined })
+    (!form.imageUrl || pushImageOk(form.imageUrl)) &&
+    (!isSel || picked.length > 0)
+  const payload = () => ({
+    ...form,
+    imageUrl: form.imageUrl.trim() || undefined,
+    locale: isSel ? undefined : (form.locale || undefined),
+    ...(isSel ? { uids: picked.map(u => u.uid) } : {}),
+  })
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true)
@@ -2982,9 +3078,10 @@ function PushTab({ onToast }) {
   const sendNow = () => run(async () => {
     try {
       const r = await pushApi({ action: 'send', ...payload(), confirmCount: confirm.preview.recipients, idempotencyKey: confirm.key })
-      onToast(r.duplicate ? 'Already sent (duplicate ignored)' : `Sent to ${r.sent} users`, 'success')
+      onToast(r.duplicate ? 'Already sent (duplicate ignored)' : `Sent to ${r.sent} ${r.sent === 1 ? 'user' : 'users'}`, 'success')
       setConfirm(null)
       setForm(PUSH_EMPTY)
+      setPicked([])
       setTestedSig(null)
       setPreview(null)
       loadHistory()
@@ -3030,13 +3127,19 @@ function PushTab({ onToast }) {
               {PUSH_AUDIENCES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
             </select>
           </label>
-          <label style={field}>Language (optional)
-            <select className="adm-modal-input" value={form.locale} onChange={e => set('locale', e.target.value)}>
-              <option value="">Any language</option>
-              {PUSH_LOCALES.map(l => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </label>
-          <div className="adm-push-note">Subscription tier filtering is not offered: <code>subscriptionTier</code> is empty on all users. Language only matches users whose app has recorded <code>notif.locale</code>.</div>
+          {isSel ? (
+            <PushUserPicker picked={picked} setPicked={changePicked} category={form.category} onToast={onToast} />
+          ) : (
+            <>
+              <label style={field}>Language (optional)
+                <select className="adm-modal-input" value={form.locale} onChange={e => set('locale', e.target.value)}>
+                  <option value="">Any language</option>
+                  {PUSH_LOCALES.map(l => <option key={l} value={l}>{l}</option>)}
+                </select>
+              </label>
+              <div className="adm-push-note">Subscription tier filtering is not offered: <code>subscriptionTier</code> is empty on all users. Language only matches users whose app has recorded <code>notif.locale</code>.</div>
+            </>
+          )}
           <label style={field}>When tapped
             <select className="adm-modal-input" value={form.tapAction} onChange={e => set('tapAction', e.target.value)}>
               {PUSH_TAP_ACTIONS.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
@@ -3052,6 +3155,7 @@ function PushTab({ onToast }) {
             <button className="adm-refresh-btn" disabled={!valid || busy} onClick={sendTest}>Send test to me</button>
             <button className="adm-email-send-btn" disabled={!valid || busy || !tested} onClick={review}>Review &amp; send</button>
           </div>
+          {isSel && picked.length === 0 && <div className="adm-push-note">Pick at least one user.</div>}
           {!tested && valid && <div className="adm-push-note">Send a test to yourself first. Any edit requires a new test.</div>}
         </div>
 
@@ -3059,7 +3163,11 @@ function PushTab({ onToast }) {
           <PushPhonePreview form={form} />
           {preview && (
             <div className="adm-push-note" style={{ maxWidth: 340, width: '100%' }}>
-              <strong style={{ color: '#fff' }}>{preview.recipients}</strong> will receive this ({preview.audienceMatched} match the audience of {preview.totalUsers} users).
+              {isSel ? (
+                <><strong style={{ color: '#fff' }}>{preview.recipients}</strong> of {picked.length} selected {picked.length === 1 ? 'user' : 'users'} will receive this.</>
+              ) : (
+                <><strong style={{ color: '#fff' }}>{preview.recipients}</strong> will receive this ({preview.audienceMatched} match the audience of {preview.totalUsers} users).</>
+              )}
               {Object.entries(preview.excluded).filter(([, n]) => n > 0).map(([k, n]) => (
                 <div key={k}>{n} excluded: {PUSH_EXCLUDE_LABELS[k] || k}</div>
               ))}
@@ -3071,14 +3179,31 @@ function PushTab({ onToast }) {
 
       {confirm && (
         <div className="adm-push-confirm">
-          <div style={{ color: '#fff', fontSize: 16, fontWeight: 600 }}>Send to {confirm.preview.recipients} users?</div>
+          <div style={{ color: '#fff', fontSize: 16, fontWeight: 600 }}>Send to {confirm.preview.recipients} {confirm.preview.recipients === 1 ? 'user' : 'users'}?</div>
           <div style={{ color: '#aaa', fontSize: 13 }}>
-            “{form.title}” · {PUSH_AUDIENCES.find(a => a.value === form.audience).label}{form.locale ? ` · ${form.locale}` : ''} · {form.category}. This cannot be undone.
+            “{form.title}” · {PUSH_AUDIENCES.find(a => a.value === form.audience).label}{!isSel && form.locale ? ` · ${form.locale}` : ''} · {form.category}. This cannot be undone.
           </div>
+          {isSel && (() => {
+            const ok = picked.filter(u => (confirm.preview.recipientUids || []).includes(u.uid))
+            const skipped = picked.length - confirm.preview.recipients
+            const ex = Object.entries(confirm.preview.excluded).filter(([, n]) => n > 0)
+            return (
+              <>
+                <div style={{ color: '#ddd', fontSize: 13, overflowWrap: 'anywhere' }}>
+                  To: {ok.slice(0, 10).map(pushUserName).join(', ')}{ok.length > 10 ? ` and ${ok.length - 10} more` : ''}
+                </div>
+                {skipped > 0 && (
+                  <div className="adm-push-warn">
+                    {skipped} picked {skipped === 1 ? 'user' : 'users'} cannot receive it: {ex.map(([k, n]) => `${n} ${(PUSH_EXCLUDE_LABELS[k] || k).toLowerCase()}`).join(', ')}.
+                  </div>
+                )}
+              </>
+            )
+          })()}
           <div className="adm-push-actions">
             <button className="adm-refresh-btn" disabled={busy} onClick={() => setConfirm(null)}>Cancel</button>
             <button className="adm-email-send-btn" disabled={busy || confirm.preview.recipients < 1 || confirm.preview.recipients > confirm.preview.maxRecipients} onClick={sendNow}>
-              {busy ? 'Sending...' : `Send to ${confirm.preview.recipients}`}
+              {busy ? 'Sending...' : `Send to ${confirm.preview.recipients} ${confirm.preview.recipients === 1 ? 'user' : 'users'}`}
             </button>
           </div>
         </div>

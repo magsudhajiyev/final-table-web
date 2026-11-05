@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   validateContent, selectRecipients, countChangedMaterially, dayKeyFor,
-  buildNotificationDoc, buildEventDoc, clean,
+  buildNotificationDoc, buildEventDoc, clean, searchUsers, MAX_SELECTED,
 } from '../_push_campaign.js'
 
 const base = { title: 'Hi', body: 'Hello there', category: 'service', audience: 'all', tapAction: 'open_app' }
@@ -83,5 +83,78 @@ describe('misc', () => {
     expect(n.imageUrl).toBe('https://x.io/i.png')
     expect(buildEventDoc({ uid: 'u', campaignId: 'c1', dayKey: 'd' }))
       .toMatchObject({ source: 'admin', type: 'admin_campaign', coach: 'neutral', variantId: 0 })
+  })
+})
+
+describe('selected audience', () => {
+  const sel = { ...base, audience: 'selected', locale: 'de' }
+  it('requires, dedupes and bounds uids; forces locale null', () => {
+    const r = validateContent({ ...sel, uids: ['a', 'b', 'a'] })
+    expect(r.ok).toBe(true)
+    expect(r.value.uids).toEqual(['a', 'b'])
+    expect(r.value.locale).toBeNull()
+    expect(validateContent(sel).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: [] }).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: 'a' }).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: ['a', 5] }).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: [''] }).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: ['x'.repeat(129)] }).ok).toBe(false)
+    const many = Array.from({ length: MAX_SELECTED + 1 }, (_, i) => `u${i}`)
+    expect(validateContent({ ...sel, uids: many }).ok).toBe(false)
+    expect(validateContent({ ...sel, uids: many.slice(0, MAX_SELECTED) }).ok).toBe(true)
+  })
+  it('other audiences carry no uids key', () => {
+    const r = validateContent({ ...base, uids: ['a'] })
+    expect(r.ok).toBe(true)
+    expect('uids' in r.value).toBe(false)
+  })
+  it('selects only picked uids and never bypasses consent', () => {
+    const users = [
+      u('a', 1), u('b', 1, { master: false }), u('c', 1, {}, false), u('d', 1, {}), u('e', 1, { offers: true }),
+    ]
+    const pick = (category, uids) => selectRecipients(users, { category, audience: 'selected', uids, now })
+    expect(pick('service', ['a', 'b', 'c', 'zzz']).recipients).toEqual(['a'])
+    const pr = pick('promotional', ['a', 'e'])
+    expect(pr.recipients).toEqual(['e'])
+    expect(pr.preview.excluded.no_offers_opt_in).toBe(1)
+    expect(pick('service', ['b']).preview.excluded.master_off).toBe(1)
+    expect(pick('service', ['c']).preview.excluded.no_fcm_token).toBe(1)
+    expect(pick('service', []).recipients).toEqual([])
+  })
+})
+
+describe('searchUsers', () => {
+  const mk = (uid, displayName, extra = {}) => ({ uid, displayName, username: null, email: null, lastActiveMs: null, notif: {}, hasToken: true, ...extra })
+  const users = [
+    mk('1', 'Mihái Pop', { lastActiveMs: 100, username: 'mpop', email: 'Mihai@Example.com', notif: { master: false, offers: true, locale: 'ro' } }),
+    mk('2', 'Ana Mihai', { lastActiveMs: 500 }),
+    mk('3', 'Zed', { email: 'zed@x.io' }),
+  ]
+  it('is case and diacritics insensitive, multi-word', () => {
+    expect(searchUsers(users, 'MIHAI').map((r) => r.uid)).toEqual(['1', '2'])
+    expect(searchUsers(users, 'ana mihai').map((r) => r.uid)).toEqual(['2'])
+    expect(searchUsers(users, 'pop mihai').map((r) => r.uid)).toEqual(['1'])
+  })
+  it('matches username with @ and email', () => {
+    expect(searchUsers(users, '@mpop').map((r) => r.uid)).toEqual(['1'])
+    expect(searchUsers(users, 'zed@x').map((r) => r.uid)).toEqual(['3'])
+  })
+  it('returns [] for short queries and honours limit', () => {
+    expect(searchUsers(users, 'm')).toEqual([])
+    expect(searchUsers(users, '@')).toEqual([])
+    expect(searchUsers(users, 'mihai', 1)).toHaveLength(1)
+  })
+  it('sorts name-prefix first, then most recently active, null last', () => {
+    expect(searchUsers(users, 'mihai').map((r) => r.uid)).toEqual(['1', '2']) // prefix beats recency
+    const two = [mk('a', 'Bob old', { lastActiveMs: 1 }), mk('b', 'Bob new', { lastActiveMs: 9 }), mk('c', 'Bob none')]
+    expect(searchUsers(two, 'bob').map((r) => r.uid)).toEqual(['b', 'a', 'c'])
+  })
+  it('returns a flat shape without the notif map', () => {
+    const r = searchUsers(users, 'mpop')[0]
+    expect(r).toEqual({
+      uid: '1', displayName: 'Mihái Pop', username: 'mpop', email: 'Mihai@Example.com',
+      lastActiveMs: 100, hasToken: true, master: false, offers: true,
+    })
+    expect(searchUsers(users, 'zed')[0]).toMatchObject({ username: null, master: true, offers: false })
   })
 })
