@@ -8,7 +8,8 @@ import './theme/pages.css'
 import { usePath, matchRoute } from './router'
 import { useAppT } from './strings'
 import { useAuthUser, useAccess } from './auth/useAccess'
-import { SignInScreen, LockedScreen, UnavailableScreen, LoadingScreen } from './auth/AuthScreens'
+import { SignInScreen, LoadingScreen } from './auth/AuthScreens'
+import PlansScreen from './auth/PlansScreen'
 import Shell from './Shell'
 import Overview from './pages/Overview'
 import Sessions from './pages/Sessions'
@@ -65,8 +66,15 @@ export default function PlayerApp() {
   let stage, body
   if (loading || (user && access.status === 'loading')) { stage = 'loading'; body = <LoadingScreen /> }
   else if (!user) { stage = 'signin'; body = <SignInScreen /> }
-  else if (!access.flagOpen) { stage = 'unavailable'; body = <UnavailableScreen user={user} /> }
-  else if (!access.allowed) { stage = 'locked'; body = <LockedScreen user={user} /> }
+  else if (!access.allowed) {
+    stage = 'plans'
+    const onRecheck = async () => {
+      const result = await access.recheck()
+      capture('web_plans_recheck', { result })
+      return result
+    }
+    body = <PlansScreen user={user} checkFailed={access.checkFailed} onRecheck={onRecheck} />
+  }
   else {
     stage = 'shell'
     const route = matchRoute(path)
@@ -84,14 +92,17 @@ export default function PlayerApp() {
   const deniedRef = useRef(null)
   const ready = !!user && access.status === 'ready'
   const tierNow = ready ? access.tier : undefined
-  const reason = stage === 'unavailable' ? 'flag_off' : stage === 'locked' ? 'no_tier' : null
+  const reason = stage === 'plans' ? 'no_tier' : null
   useEffect(() => {
     if (!ready || openedRef.current) return
     openedRef.current = true
-    capture('web_dashboard_opened', { tier: tierNow || 'free', access_granted: !!access.allowed && !!access.flagOpen })
+    capture('web_dashboard_opened', { tier: tierNow || 'free', access_granted: !!access.allowed })
     setPersonProps({ tier: tierNow || 'free', ...(docCurrency ? { currency: docCurrency } : {}) })
   }, [ready]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready && docCurrency) setPersonProps({ currency: docCurrency }) }, [ready, docCurrency])
+  useEffect(() => {
+    if (stage === 'plans') capture('web_plans_viewed', { check_failed: !!access.checkFailed })
+  }, [stage]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!reason || deniedRef.current === reason) return
     deniedRef.current = reason

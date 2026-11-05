@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { gentleEnter, EASE_OUT } from '../motion'
 import { useAppT } from '../strings'
-import { GlassyCard, PrimaryButton, SectionHeader } from '../ui'
+import { GlassyCard, PrimaryButton } from '../ui'
 import { appStoreUrlFor, playStoreUrlFor } from '../../lib/storeLinks'
-import { signInEmail, signInGoogle, linkGoogleWithPassword, sendReset, signOutUser, authErrorKey } from './authApi'
+import { signInEmail, signInGoogle, linkGoogleWithPassword, sendReset, authErrorKey } from './authApi'
 
 export function LoadingScreen() {
   const t = useAppT()
@@ -84,7 +84,7 @@ export function SignInScreen() {
   )
 }
 
-function StoreLinks() {
+export function StoreLinks() {
   const t = useAppT()
   return (
     <div className="fa-store-row">
@@ -94,40 +94,6 @@ function StoreLinks() {
       <a href={playStoreUrlFor('web_dashboard', { source: 'web', medium: 'dashboard' })} target="_blank" rel="noopener noreferrer" aria-label={t('app.store.android')}>
         <img src="/store_googleplay.svg" alt={t('app.store.android')} height="44" />
       </a>
-    </div>
-  )
-}
-
-export function LockedScreen({ user }) {
-  const t = useAppT()
-  return (
-    <div className="fa-center">
-      <motion.div className="fa-auth" style={{ textAlign: 'center' }} {...gentleEnter}>
-        <GlassyCard>
-          <SectionHeader>{t('app.locked.kicker')}</SectionHeader>
-          <h1 className="fa-title">{t('app.locked.title')}</h1>
-          <p className="fa-sub">{t('app.locked.body')}</p>
-          <StoreLinks />
-        </GlassyCard>
-        <p className="fa-note">{t('app.locked.signedInAs', { email: user.email || '' })}</p>
-        <button className="fa-link-btn" onClick={signOutUser}>{t('app.nav.signOut')}</button>
-      </motion.div>
-    </div>
-  )
-}
-
-export function UnavailableScreen({ user }) {
-  const t = useAppT()
-  return (
-    <div className="fa-center">
-      <motion.div className="fa-auth" style={{ textAlign: 'center' }} {...gentleEnter}>
-        <GlassyCard>
-          <h1 className="fa-title">{t('app.unavailable.title')}</h1>
-          <p className="fa-sub">{t('app.unavailable.body')}</p>
-        </GlassyCard>
-        <p className="fa-note">{t('app.locked.signedInAs', { email: user.email || '' })}</p>
-        <button className="fa-link-btn" onClick={signOutUser}>{t('app.nav.signOut')}</button>
-      </motion.div>
     </div>
   )
 }
