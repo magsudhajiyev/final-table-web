@@ -163,6 +163,30 @@ function apiDevPlugin() {
         }
       })
 
+      // Runs the real api/admin-push.js handler with an Express-like shim.
+      server.middlewares.use('/api/admin-push', async (req, res) => {
+        try {
+          const env = loadEnv('', process.cwd(), '')
+          if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY && env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+            process.env.FIREBASE_SERVICE_ACCOUNT_KEY = env.FIREBASE_SERVICE_ACCOUNT_KEY
+          }
+          let raw = ''
+          for await (const chunk of req) raw += chunk
+          req.body = raw ? JSON.parse(raw) : {}
+          res.status = (code) => { res.statusCode = code; return res }
+          res.json = (obj) => {
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify(obj))
+          }
+          const { default: handler } = await import('./api/admin-push.js')
+          await handler(req, res)
+        } catch (err) {
+          console.error('[admin-push]', err.message)
+          res.statusCode = 500
+          res.end(JSON.stringify({ error: err.message }))
+        }
+      })
+
       server.middlewares.use('/api/list-auth-users', async (req, res) => {
         if (req.method !== 'GET') {
           res.statusCode = 405

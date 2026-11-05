@@ -1283,3 +1283,13 @@ select.adm-modal-input { appearance: none; cursor: pointer; }
     border-bottom: 1px solid #262626;
   }
 }
+
+/* ── Send push ── */
+.adm-push-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.adm-push-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.adm-push-side { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.adm-push-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.adm-push-note { font-size: 12px; color: #888; line-height: 1.5; background: #141414; border: 1px solid #1e1e1e; border-radius: 8px; padding: 10px 12px; }
+.adm-push-note code { color: #bbb; }
+.adm-push-confirm { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #151515; border: 1px solid #A2F69A55; border-radius: 12px; }
+@media (max-width: 900px) { .adm-push-grid { grid-template-columns: minmax(0, 1fr); } .adm-push-side { align-items: stretch; } }
