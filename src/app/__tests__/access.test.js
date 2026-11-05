@@ -52,10 +52,10 @@ describe('tier helpers', () => {
     expect(canSeeAiAnalysis('free')).toBe(false)
   })
   it('feature flag semantics', () => {
-    expect(flagMode(null)).toBe('admin_only')
-    expect(flagMode({})).toBe('admin_only')
-    expect(flagMode({ web_dashboard: 'on' })).toBe('on')
-    expect(flagMode({ web_dashboard: false })).toBe('off')
+    expect(flagMode(null, 'leak_detector')).toBe('admin_only')
+    expect(flagMode({}, 'leak_detector')).toBe('admin_only')
+    expect(flagMode({ leak_detector: 'on' }, 'leak_detector')).toBe('on')
+    expect(flagMode({ leak_detector: false }, 'leak_detector')).toBe('off')
     const admin = { email: 'magsud94@gmail.com', emailVerified: true }
     expect(flagAllows('admin_only', user)).toBe(false)
     expect(flagAllows('admin_only', admin)).toBe(true)

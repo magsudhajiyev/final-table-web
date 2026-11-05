@@ -262,3 +262,20 @@ h1.fa-title { font-size: clamp(26px, 3.4vw, 34px); font-weight: 700; letter-spac
 /* neutralise landing-page globals (serif headings etc.) */
 .fa-root h1, .fa-root h2, .fa-root h3 { font-family: var(--fa-font-ui); color: inherit; line-height: 1.2; }
 .fa-root input[type="checkbox"] { accent-color: var(--fa-primary); }
+
+/* plans screen (no paid plan) */
+.fa-plans-wrap { min-height: 100vh; display: flex; justify-content: center; padding: var(--fa-sp-xl) var(--fa-sp-md); }
+.fa-plans { width: 100%; max-width: 1040px; min-width: 0; display: flex; flex-direction: column; gap: var(--fa-sp-sm); }
+.fa-plans-toggle { display: flex; justify-content: center; margin: var(--fa-sp-xxs) 0; }
+.fa-plans-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fa-sp-md); }
+@media (min-width: 900px) { .fa-plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fa-plan { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fa-plan-best { border-color: var(--ds-accent); }
+.fa-plan-head { display: flex; align-items: center; justify-content: space-between; gap: var(--fa-sp-xxs); flex-wrap: wrap; }
+.fa-plan-name { font-size: 20px; font-weight: 700; margin: 0; }
+.fa-plan-price { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-top: var(--fa-sp-xxs); overflow-wrap: anywhere; }
+.fa-plan-features { list-style: none; padding: 0; margin: var(--fa-sp-xs) 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.fa-plan-features li { position: relative; padding-left: 22px; overflow-wrap: anywhere; }
+.fa-plan-features li::before { content: '\2713'; position: absolute; left: 0; color: var(--ds-accent); font-weight: 700; }
+.fa-plans-cta { display: flex; flex-direction: column; gap: var(--fa-sp-xxs); align-items: center; text-align: center; }
+.fa-center-text { text-align: center; }

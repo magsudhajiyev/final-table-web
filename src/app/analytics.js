@@ -12,7 +12,9 @@
 // Event vocabulary (fire site):
 //   $pageview                    PlayerApp.jsx     route change inside /app (templated path, no ids)
 //   web_dashboard_opened         PlayerApp.jsx     once per load after access resolves {tier, access_granted}
-//   web_access_denied            PlayerApp.jsx     unavailable / locked screen shown {reason, tier}
+//   web_access_denied            PlayerApp.jsx     plans screen shown {reason: no_tier, tier}
+//   web_plans_viewed             PlayerApp.jsx     plans screen shown {check_failed}
+//   web_plans_recheck            PlayerApp.jsx     "check again" pressed {result: subscribed | still_free | failed}
 //   web_session_viewed           SessionDetail.jsx {game_type, hands}
 //   web_hand_replay_viewed       HandReplay.jsx    {via: list | stack_chart | nav | direct}
 //   web_hand_nav                 HandReplay.jsx    {direction: prev | next, via: button | key}

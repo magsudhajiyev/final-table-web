@@ -66,7 +66,7 @@ export function historyCutoff(tier, now = new Date()) {
 export function canSeeAiAnalysis(tier) { return PAID_TIERS.includes(tier) }
 
 // 'on' | 'admin_only' | 'off'; legacy booleans; missing/unknown -> admin_only.
-export function flagMode(flags, key = 'web_dashboard') {
+export function flagMode(flags, key) {
   const v = flags ? flags[key] : undefined
   if (v === 'on' || v === true) return 'on'
   if (v === 'off' || v === false) return 'off'
