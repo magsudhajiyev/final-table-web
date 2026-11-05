@@ -5,7 +5,9 @@ export const TITLE_MAX = 65
 export const BODY_MAX = 240
 export const MAX_RECIPIENTS = 2000 // one Vercel invocation; see admin-push.js
 export const CATEGORIES = ['service', 'promotional']
-export const AUDIENCES = ['all', 'active7', 'active30', 'lapsed14']
+export const AUDIENCES = ['all', 'selected', 'active7', 'active30', 'lapsed14']
+export const MAX_SELECTED = 100
+export const SEARCH_LIMIT = 20
 export const DAY_MS = 86400000
 
 // ONLY actions that already-released app builds handle in
@@ -58,15 +60,30 @@ export function validateContent(input) {
   if (!Object.prototype.hasOwnProperty.call(TAP_ACTIONS, tapAction)) return { ok: false, error: 'invalid tap action' }
   const imageUrl = validImageUrl(input?.imageUrl)
   if (imageUrl === false) return { ok: false, error: 'image must be a valid https URL' }
+  let uids
+  if (input.audience === 'selected') {
+    uids = parseUids(input?.uids)
+    if (typeof uids === 'string') return { ok: false, error: uids }
+  }
   let locale = null
-  if (input?.locale) {
+  if (input?.locale && input.audience !== 'selected') {
     locale = normalizeLocale(input.locale)
     if (!locale) return { ok: false, error: 'invalid language' }
   }
   return {
     ok: true,
-    value: { title, body, category: input.category, audience: input.audience, tapAction, imageUrl, locale },
+    value: { title, body, category: input.category, audience: input.audience, tapAction, imageUrl, locale, ...(uids ? { uids } : {}) },
   }
+}
+
+// -> deduped uid[] | error string
+function parseUids(raw) {
+  if (!Array.isArray(raw)) return 'uids must be an array'
+  if (!raw.every((x) => typeof x === 'string' && x.length >= 1 && x.length <= 128)) return 'invalid uids'
+  const uids = [...new Set(raw)]
+  if (uids.length === 0) return 'pick at least one user'
+  if (uids.length > MAX_SELECTED) return `at most ${MAX_SELECTED} users can be selected`
+  return uids
 }
 
 function inAudience(audience, lastActiveMs, now) {
@@ -81,13 +98,14 @@ function inAudience(audience, lastActiveMs, now) {
 // users: [{ uid, lastActiveMs, notif, hasToken }]
 // -> { recipients: uid[], preview: counts }. 'all' also includes users with no
 // lastActiveAt (never recorded a heartbeat) since they are still reachable.
-export function selectRecipients(users, { category, audience, locale, now }) {
+export function selectRecipients(users, { category, audience, locale, now, uids }) {
+  const picked = audience === 'selected' ? new Set(uids || []) : null
   const ex = { master_off: 0, no_offers_opt_in: 0, no_locale: 0, locale_mismatch: 0, no_fcm_token: 0 }
   let audienceMatched = 0
   let consented = 0
   const recipients = []
   for (const u of users) {
-    const matches = audience === 'all' ? true : inAudience(audience, u.lastActiveMs, now)
+    const matches = picked ? picked.has(u.uid) : audience === 'all' ? true : inAudience(audience, u.lastActiveMs, now)
     if (!matches) continue
     audienceMatched++
     const notif = u.notif || {}
@@ -113,6 +131,33 @@ export function selectRecipients(users, { category, audience, locale, now }) {
       outsideAudienceOrLanguage: users.length - audienceMatched,
     },
   }
+}
+
+const norm = (x) => String(x ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+// Admin user lookup for hand-picking recipients. users: [{ uid, displayName,
+// username, email, lastActiveMs, notif, hasToken }]. Exposes only the two
+// consent flags, not the whole notif map.
+export function searchUsers(users, query, limit = SEARCH_LIMIT) {
+  const q = norm(query).trim()
+  if (q.replace(/^@/, '').length < 2) return []
+  const words = q.split(/\s+/).map((w) => w.replace(/^@/, '')).filter(Boolean)
+  const hits = users.filter((u) => {
+    const hay = `${norm(u.displayName)} ${norm(u.username)} ${norm(u.email)}`
+    return words.every((w) => hay.includes(w))
+  })
+  const starts = (u) => (norm(u.displayName).startsWith(q.replace(/^@/, '')) ? 0 : 1)
+  hits.sort((a, b) => starts(a) - starts(b) || (b.lastActiveMs ?? -1) - (a.lastActiveMs ?? -1))
+  return hits.slice(0, limit).map((u) => ({
+    uid: u.uid,
+    displayName: u.displayName ?? null,
+    username: u.username ?? null,
+    email: u.email ?? null,
+    lastActiveMs: u.lastActiveMs ?? null,
+    hasToken: !!u.hasToken,
+    master: (u.notif || {}).master !== false,
+    offers: (u.notif || {}).offers === true,
+  }))
 }
 
 // Relative tolerance for "count changed materially" between preview and send.

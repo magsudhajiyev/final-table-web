@@ -2,7 +2,7 @@ import './_admin.js'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { requireAdmin, requireSuperAdmin } from './_auth.js'
 import {
-  MAX_RECIPIENTS, validateContent, selectRecipients, countChangedMaterially,
+  MAX_RECIPIENTS, validateContent, searchUsers, selectRecipients, countChangedMaterially,
   dayKeyFor, recipientDocIds, buildEventDoc, buildNotificationDoc,
 } from './_push_campaign.js'
 
@@ -11,6 +11,7 @@ import {
 //  - test:    sends ONLY to the calling admin (admin)
 //  - send:    needs confirmCount + idempotencyKey (SUPER admin only: a mass send
 //             is outward-facing and irreversible)
+//  - search:  find users by name/username/email for hand-picked sends (admin, read-only)
 //  - history: recent campaigns with sent/opened/converted counts (admin)
 // Delivery reuses the scheduleEngagement pipeline: a notification_events doc +
 // a user_notifications doc, which the sendPushNotification CF turns into FCM.
@@ -42,6 +43,7 @@ export default async function handler(req, res) {
       case 'resume':
         if (!KEY_RE.test(String(body.idempotencyKey || ''))) return res.status(400).json({ error: 'invalid idempotencyKey' })
         return await resume(db, body.idempotencyKey, res)
+      case 'search': return await search(db, body, res)
       case 'history': return await history(db, res)
       default: return res.status(400).json({ error: 'Unknown action' })
     }
@@ -78,6 +80,33 @@ async function loadUsers(db) {
   })
 }
 
+// Small loader for the picker: names + the two consent flags, no hand data.
+async function loadSearchUsers(db) {
+  const [usersSnap, tokenSnap] = await Promise.all([
+    db.collection('users').select('displayName', 'username', 'email', 'lastActiveAt', 'notif.master', 'notif.offers').get(),
+    db.collection('fcm_tokens').select('userId').get(),
+  ])
+  const withToken = new Set(tokenSnap.docs.map((d) => d.get('userId')))
+  return usersSnap.docs.map((d) => {
+    const la = d.get('lastActiveAt')
+    return {
+      uid: d.id,
+      displayName: d.get('displayName'),
+      username: d.get('username'),
+      email: d.get('email'),
+      lastActiveMs: la && typeof la.toMillis === 'function' ? la.toMillis() : null,
+      notif: d.get('notif') || {},
+      hasToken: withToken.has(d.id),
+    }
+  })
+}
+
+async function search(db, body, res) {
+  const query = String(body.query ?? '').trim().slice(0, 100)
+  if (query.length < 2) return res.status(200).json({ rows: [] })
+  return res.status(200).json({ rows: searchUsers(await loadSearchUsers(db), query) })
+}
+
 function parseContent(body, res) {
   const v = validateContent(body)
   if (!v.ok) { res.status(400).json({ error: v.error }); return null }
@@ -88,8 +117,9 @@ async function preview(db, body, res) {
   const content = parseContent(body, res)
   if (!content) return
   const users = await loadUsers(db)
-  const { preview: p } = selectRecipients(users, { ...content, now: Date.now() })
-  return res.status(200).json({ ...p, maxRecipients: MAX_RECIPIENTS })
+  const { preview: p, recipients } = selectRecipients(users, { ...content, now: Date.now() })
+  // Hand-picked sends name the real recipients in the confirm box.
+  return res.status(200).json({ ...p, maxRecipients: MAX_RECIPIENTS, ...(content.audience === 'selected' ? { recipientUids: recipients } : {}) })
 }
 
 // skipDelivered (resume): leave recipients whose notification already exists
@@ -161,7 +191,11 @@ async function send(db, body, caller, res) {
   if (recipients.length > MAX_RECIPIENTS) {
     return res.status(400).json({ error: 'too_many_recipients', recipients: recipients.length, max: MAX_RECIPIENTS })
   }
-  if (recipients.length === 0 || countChangedMaterially(body.confirmCount, recipients.length)) {
+  // Hand-picked sends must match the confirmed count exactly.
+  const changed = content.audience === 'selected'
+    ? recipients.length !== body.confirmCount
+    : countChangedMaterially(body.confirmCount, recipients.length)
+  if (recipients.length === 0 || changed) {
     return res.status(409).json({ error: 'count_changed', recipients: recipients.length })
   }
 
