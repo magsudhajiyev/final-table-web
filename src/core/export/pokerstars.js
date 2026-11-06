@@ -118,6 +118,13 @@ export function findBlindSeats(hand, activeSeats) {
   let sbSeat = null
   let bbSeat = null
 
+  // Hands saved since dead button / dead SB support record the real blinds.
+  // sb seat 0 = dead small blind: nobody posted it. Older hands lack the
+  // fields and use the label / button fallbacks below, unchanged.
+  if (isInt(hand.bbSeat)) {
+    return { sb: isInt(hand.sbSeat) ? hand.sbSeat : 0, bb: hand.bbSeat }
+  }
+
   for (const a of actions) {
     const pos = typeof a.playerPosition === 'string' ? a.playerPosition.toUpperCase() : ''
     const seat = isInt(a.player) ? a.player : 0
@@ -335,7 +342,8 @@ function buildBlindLines(hand, session) {
       out += `${name}: posts the ante ${fmtAmt(ante)}\n`
     }
   }
-  out += `${sbName}: posts small blind ${fmtAmt(sb)}\n`
+  // sb seat 0 = dead small blind: nobody posts it.
+  if (blinds.sb !== 0) out += `${sbName}: posts small blind ${fmtAmt(sb)}\n`
   out += `${bbName}: posts big blind ${fmtAmt(bb)}\n`
   return trimRight(out)
 }
@@ -390,7 +398,7 @@ export function buildStreetEvents(hand, session) {
     const committed = new Map()
     if (street === 'preflop') {
       level = bb
-      committed.set(blinds.sb, sb)
+      if (blinds.sb !== 0) committed.set(blinds.sb, sb)
       committed.set(blinds.bb, bb)
     }
     const cm = (seat) => committed.get(seat) ?? 0
@@ -764,7 +772,8 @@ export function readHand(hand, session = {}) {
   const names = getPlayerNames(hand)
   const seatsAsc = getActiveSeats(hand)
   const blinds = findBlindSeats(hand, seatsAsc)
-  const sb = blindValue(hand, session, 'smallBlind')
+  // Dead small blind (blinds.sb === 0): nobody posts, so the SB amount is 0.
+  const sb = blinds.sb === 0 ? 0 : blindValue(hand, session, 'smallBlind')
   const bb = blindValue(hand, session, 'bigBlind')
   const hasBBante = session?.hasBBante === true
   const ante = hasBBante && seatsAsc.length > 0 ? bb / seatsAsc.length : 0
@@ -777,8 +786,8 @@ export function readHand(hand, session = {}) {
       ? [convertCard(hole.card1), convertCard(hole.card2)]
       : null
 
-  // Order from the small blind clockwise.
-  const sbIdx = seatsAsc.indexOf(blinds.sb)
+  // Order from the small blind clockwise (from the BB on a dead small blind).
+  const sbIdx = seatsAsc.indexOf(blinds.sb === 0 ? blinds.bb : blinds.sb)
   const order = sbIdx === -1 ? seatsAsc : [...seatsAsc.slice(sbIdx), ...seatsAsc.slice(0, sbIdx)]
 
   const players = order.map((seat) => ({

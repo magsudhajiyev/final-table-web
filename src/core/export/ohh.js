@@ -45,7 +45,7 @@ function preflopRound(r) {
       add({ player_id: p.seat, action: 'Post Ante', amount: round2(r.ante), is_allin: false })
     }
   }
-  add({ player_id: r.sbSeat, action: 'Post SB', amount: r.sb, is_allin: false })
+  if (r.sbSeat !== 0) add({ player_id: r.sbSeat, action: 'Post SB', amount: r.sb, is_allin: false })
   add({ player_id: r.bbSeat, action: 'Post BB', amount: r.bb, is_allin: false })
   if (r.heroSeat != null && r.heroCards) {
     add({ player_id: r.heroSeat, action: 'Dealt Cards', amount: 0, is_allin: false, cards: r.heroCards })

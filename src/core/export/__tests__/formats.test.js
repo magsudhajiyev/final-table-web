@@ -169,6 +169,13 @@ describe('PHH', () => {
       })
 
       it('lists players from the small blind: p1 = SB, p2 = BB', () => {
+        if (r.sbSeat === 0) {
+          // Dead small blind: the list starts at the BB, nobody posts the SB.
+          expect(r.players[0].seat).toBe(r.bbSeat)
+          expect(p.blinds_or_straddles[0]).toBe(r.bb)
+          expect(p.blinds_or_straddles.slice(1).every((b) => b === 0)).toBe(true)
+          return
+        }
         expect(r.players[0].seat).toBe(r.sbSeat)
         if (r.players.length > 1) expect(r.players[1].seat).toBe(r.bbSeat)
         expect(p.blinds_or_straddles[0]).toBe(r.sb)
