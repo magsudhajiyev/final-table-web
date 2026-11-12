@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<!--
+  UPDATE ANNOUNCEMENT — "Log a hand" (single-hand logging, 2.2.0)
+
+  Subject:   Log a single hand in seconds
+  Preheader: below, in the hidden div.
+
+  Covers the 2.2.0 release:
+    • "Log a hand": save one hand without starting a session
+    • Wheel-based table setup, stack spread, optional cards
+    • Hands grouped automatically and shown in Session History
+    • Single hands never touch stats or bankroll
+
+  Same layout and assets as whats-new-blinds-challenge.html.
+  Screenshots live at finaltable.io/email/single-hand/.
+  The minified copy lives in src/AdminPage.jsx BUILTIN_TEMPLATES
+  ("What's New: Log a Hand"). Keep both in sync.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>What's new in Final Table</title>
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; }
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+    @media only screen and (max-width: 620px) {
+      .email-container { width: 100% !important; max-width: 100% !important; }
+      .fluid { max-width: 100% !important; height: auto !important; }
+      .stack-column { display: block !important; width: 100% !important; padding-bottom: 20px !important; }
+      .mobile-padding { padding-left: 24px !important; padding-right: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F6F8F6; font-family: 'Inter', Arial, Helvetica, sans-serif;">
+
+  <!-- Preheader (hidden text for inbox preview) -->
+  <div style="display: none; font-size: 1px; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all;">
+    No session needed. Open, log, done. Save the hero call, the cooler or the spot you want to review.
+  </div>
+
+  <!-- Outer wrapper -->
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F6F8F6;">
+    <tr>
+      <td style="padding: 40px 16px;">
+
+        <!-- Email container -->
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="680" align="center" class="email-container" style="max-width: 680px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+
+          <!-- Green accent bar -->
+          <tr>
+            <td style="background: linear-gradient(90deg, #A2F69A, #E0FF96); height: 4px; font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+
+          <!-- Logo -->
+          <tr>
+            <td style="padding: 40px 48px 24px;" class="mobile-padding">
+              <img src="https://finaltable.io/logo.png" alt="Final Table" width="90" style="display: block; width: 90px; height: auto;">
+            </td>
+          </tr>
+
+          <!-- Heading -->
+          <tr>
+            <td style="padding: 0 48px 8px;" class="mobile-padding">
+              <h1 style="margin: 0; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; color: #0c0c0e; line-height: 1.15; letter-spacing: -0.02em;">
+                Log a single hand, <em style="font-style: italic;">in seconds.</em>
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Intro copy -->
+          <tr>
+            <td style="padding: 12px 48px 8px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 16px; color: #444; line-height: 1.65;">
+                Sometimes you don't want to track a whole session. You just want to save that one hand: the hero call, the cooler, the spot you want to review later. Now you can. Open the app, log the hand, done.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 48px 4px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 13px; font-weight: 600; color: #7aa874; letter-spacing: 0.08em; text-transform: uppercase;">Step 1</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 12px;" class="mobile-padding">
+              <h2 style="margin: 0 0 10px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #0c0c0e; line-height: 1.25;">
+                Tap + and pick &ldquo;Log a hand&rdquo;
+              </h2>
+              <p style="margin: 0 0 0; font-size: 15px; color: #444; line-height: 1.65;">
+                It&rsquo;s the new card on the + sheet. No session to start, no buy-in to enter. Setup is quick, the hand is grouped for you, and it is not counted in your stats.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 4px;" class="mobile-padding" align="center">
+              <img src="https://finaltable.io/email/single-hand/1-choose-mode.jpg" alt="The + sheet with the new Log a hand card" width="250" style="display: block; margin: 0 auto; width: 250px; max-width: 100%; height: auto; border-radius: 22px; border: 1px solid #E5E7EB;">
+            </td>
+          </tr>
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 28px 48px 0;" class="mobile-padding">
+              <div style="height: 1px; background-color: #ECEEEC; font-size: 0; line-height: 0;">&nbsp;</div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 48px 4px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 13px; font-weight: 600; color: #7aa874; letter-spacing: 0.08em; text-transform: uppercase;">Step 2</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 12px;" class="mobile-padding">
+              <h2 style="margin: 0 0 10px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #0c0c0e; line-height: 1.25;">
+                Set the table in a few flicks
+              </h2>
+              <p style="margin: 0 0 14px; font-size: 15px; color: #444; line-height: 1.65;">
+                Pick game type, blinds, number of players and your position on simple scroll wheels. The app remembers your last setup, and you can type custom blinds if yours are unusual.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                <tr>
+                  <td style="padding: 0 0 12px;">
+                    <p style="margin: 0; font-size: 15px; color: #333; line-height: 1.6;">
+                      <strong style="color: #0c0c0e;">Your stack</strong> &mdash; enter it in $ or chips, or switch to big blinds.
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 0 0 12px;">
+                    <p style="margin: 0; font-size: 15px; color: #333; line-height: 1.6;">
+                      <strong style="color: #0c0c0e;">Stacks around the table</strong> &mdash; choose <em>Same</em> (everyone has your stack), <em>Near</em> (about &plusmn;10%) or <em>Similar</em> (about &plusmn;25%).
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 0 0 4px;">
+                    <p style="margin: 0; font-size: 15px; color: #333; line-height: 1.6;">
+                      <strong style="color: #0c0c0e;">Your cards</strong> &mdash; optional. Add them now or fill them in as you play.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 4px;" class="mobile-padding" align="center">
+              <img src="https://finaltable.io/email/single-hand/2-setup.jpg" alt="The Log a hand setup sheet with scroll wheels for blinds, players and position" width="250" style="display: block; margin: 0 auto; width: 250px; max-width: 100%; height: auto; border-radius: 22px; border: 1px solid #E5E7EB;">
+            </td>
+          </tr>
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 28px 48px 0;" class="mobile-padding">
+              <div style="height: 1px; background-color: #ECEEEC; font-size: 0; line-height: 0;">&nbsp;</div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 48px 4px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 13px; font-weight: 600; color: #7aa874; letter-spacing: 0.08em; text-transform: uppercase;">Step 3</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 12px;" class="mobile-padding">
+              <h2 style="margin: 0 0 10px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #0c0c0e; line-height: 1.25;">
+                Play the hand out
+              </h2>
+              <p style="margin: 0 0 14px; font-size: 15px; color: #444; line-height: 1.65;">
+                You get the same logger you already know. Your nickname sits on your seat, and the other players are named by position.
+              </p>
+              <p style="margin: 0 0 0; font-size: 15px; color: #444; line-height: 1.65;">
+                Played against someone from your opponent list? Rename a villain to that opponent and the hand is saved to their profile too.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 4px;" class="mobile-padding" align="center">
+              <img src="https://finaltable.io/email/single-hand/3-table.jpg" alt="The hand table with a banner saying Single hand, not counted in stats" width="250" style="display: block; margin: 0 auto; width: 250px; max-width: 100%; height: auto; border-radius: 22px; border: 1px solid #E5E7EB;">
+            </td>
+          </tr>
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 28px 48px 0;" class="mobile-padding">
+              <div style="height: 1px; background-color: #ECEEEC; font-size: 0; line-height: 0;">&nbsp;</div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 48px 4px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 13px; font-weight: 600; color: #7aa874; letter-spacing: 0.08em; text-transform: uppercase;">Step 4</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 12px;" class="mobile-padding">
+              <h2 style="margin: 0 0 10px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #0c0c0e; line-height: 1.25;">
+                Save it, note it, tag it
+              </h2>
+              <p style="margin: 0 0 14px; font-size: 15px; color: #444; line-height: 1.65;">
+                When the hand ends you get a quick save sheet. Star the hand, add a note, and tag it: Bluff, Hero call, Bad beat, Big pot or Review.
+              </p>
+              <p style="margin: 0 0 0; font-size: 15px; color: #444; line-height: 1.65;">
+                From there you can open <strong>View hand</strong> for AI analysis, sharing and replay, or tap <strong>Log another</strong> and keep going.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 4px;" class="mobile-padding" align="center">
+              <img src="https://finaltable.io/email/single-hand/4-saved.jpg" alt="The Hand saved sheet with star, note, tags and View hand, Log another, Done buttons" width="250" style="display: block; margin: 0 auto; width: 250px; max-width: 100%; height: auto; border-radius: 22px; border: 1px solid #E5E7EB;">
+            </td>
+          </tr>
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 28px 48px 0;" class="mobile-padding">
+              <div style="height: 1px; background-color: #ECEEEC; font-size: 0; line-height: 0;">&nbsp;</div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 48px 4px;" class="mobile-padding">
+              <p style="margin: 0; font-size: 13px; font-weight: 600; color: #7aa874; letter-spacing: 0.08em; text-transform: uppercase;">Where they go</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 12px;" class="mobile-padding">
+              <h2 style="margin: 0 0 10px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #0c0c0e; line-height: 1.25;">
+                Your hands, grouped for you
+              </h2>
+              <p style="margin: 0 0 0; font-size: 15px; color: #444; line-height: 1.65;">
+                Hands logged within about 12 hours at the same game and blinds are grouped together automatically. You will find them in Session History with a green <strong>Hands</strong> badge. Tap one to open the hands inside.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 48px 4px;" class="mobile-padding" align="center">
+              <img src="https://finaltable.io/email/single-hand/5-history.jpg" alt="Session History showing a hand group with a Hands badge" width="250" style="display: block; margin: 0 auto; width: 250px; max-width: 100%; height: auto; border-radius: 22px; border: 1px solid #E5E7EB;">
+            </td>
+          </tr>
+          <!-- Why not in stats -->
+          <tr>
+            <td style="padding: 24px 48px 8px;" class="mobile-padding">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F7F8F7; border: 1px solid #E5E7EB; border-radius: 12px;">
+                <tr>
+                  <td style="padding: 18px 20px;">
+                    <p style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #0c0c0e; line-height: 1.4;">Why aren&rsquo;t these in my stats?</p>
+                    <p style="margin: 0; font-size: 14px; color: #444; line-height: 1.6;">
+                      Single hands are hand-picked, so they would skew your VPIP, PFR and Leak Detector. That is why they never touch your stats or bankroll. For full stats, log a full session.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ============ CTA ============ -->
+          <tr>
+            <td style="padding: 28px 48px 8px;" class="mobile-padding">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F3FBF1; border: 1px solid #DDF2D8; border-radius: 12px;">
+                <tr>
+                  <td style="padding: 22px 24px;">
+                    <p style="margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #0c0c0e; line-height: 1.4;">
+                      Update to get Log a hand
+                    </p>
+                    <p style="margin: 0 0 18px; font-size: 15px; color: #444; line-height: 1.6;">
+                      Log a hand is available in version 2.2.0. Update the app and it is on your + sheet. It takes less than a minute.
+                    </p>
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td>
+                          <a href="https://play.google.com/store/apps/details?id=com.finaltable.app" target="_blank" style="display: inline-block; text-decoration: none;">
+                            <img src="https://finaltable.io/email/google-play-badge.png" alt="Get it on Google Play" width="162" height="48" style="display: block; width: 162px; height: 48px; border: 0;">
+                          </a>
+                        </td>
+                        <td style="width: 14px; font-size: 0;">&nbsp;</td>
+                        <td>
+                          <a href="https://apps.apple.com/gb/app/final-table-poker-tracker/id6760188970" target="_blank" style="display: inline-block; text-decoration: none;">
+                            <img src="https://finaltable.io/email/app-store-badge.png" alt="Download on the App Store" width="144" height="48" style="display: block; width: 144px; height: 48px; border: 0;">
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Discord nudge -->
+          <tr>
+            <td style="padding: 20px 48px 32px;" class="mobile-padding">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F7F8FD; border: 1px solid #E4E7F8; border-radius: 12px;">
+                <tr>
+                  <td style="padding: 18px 20px;">
+                    <p style="margin: 0; font-size: 14px; color: #444; line-height: 1.6;">
+                      <strong style="color: #5865F2;">Got a hand you can&rsquo;t stop thinking about?</strong> Share it in the Discord. Real hands make the app better.
+                      <a href="https://discord.gg/nn4yxh74b" target="_blank" style="color: #5865F2; font-weight: 600; text-decoration: none;">Join the Discord &rarr;</a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Sign-off -->
+          <tr>
+            <td style="padding: 8px 48px 32px; font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.65; color: #4B5563;" class="mobile-padding">
+              <p style="margin: 0;">See you at the table,<br><strong style="color: #000;">Magsud &amp; Tural</strong></p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #FAFAFA; padding: 28px 48px; border-top: 1px solid #E5E7EB;" class="mobile-padding">
+              <p style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; color: #999; font-style: italic; line-height: 1.4;">
+                Log every hand.<br>Chase better decisions.
+              </p>
+              <p style="margin: 16px 0 0; font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 13px; color: #999; line-height: 1.6;">
+                You're receiving this because you have a Final Table account.<br>
+                Final Table &middot; <a href="https://finaltable.io" target="_blank" style="color: #999; text-decoration: underline;">finaltable.io</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
